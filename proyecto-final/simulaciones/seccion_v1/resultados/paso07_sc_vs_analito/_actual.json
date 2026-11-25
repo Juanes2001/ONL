@@ -1,0 +1,146 @@
+{
+  "actual": "ed3d2530255df3f5",
+  "firmas": {
+    "4c45b539b734a077": {
+      "generado": "2026-11-19T21:10:09-05:00",
+      "config": {
+        "W_UM": [
+          1.5
+        ],
+        "POL": "te",
+        "ENERGIAS_PJ": [
+          300.0
+        ],
+        "T_FWHM_FS": 100.0,
+        "LAMBDA0_NM": 1550.0,
+        "Z_MM": [
+          2.0,
+          5.0,
+          10.0
+        ],
+        "ALFA_BASE_DBCM": 1.0,
+        "ALFA_FUERA_TABLA_1_M": 10000.0,
+        "N_PUNTOS": 4096,
+        "VENTANA_PS": 8.0,
+        "N_PASOS": 1200,
+        "BANDAS_NM": [
+          [
+            1250,
+            1350
+          ],
+          [
+            1400,
+            1450
+          ],
+          [
+            1650,
+            1700
+          ],
+          [
+            1800,
+            1900
+          ]
+        ],
+        "PERFIL": "rapido"
+      }
+    },
+    "9a5f864d4b1f42ef": {
+      "generado": "2026-11-19T21:10:56-05:00",
+      "config": {
+        "W_UM": [
+          1.5
+        ],
+        "POL": "te",
+        "ENERGIAS_PJ": [
+          300.0
+        ],
+        "T_FWHM_FS": 100.0,
+        "LAMBDA0_NM": 1550.0,
+        "Z_MM": [
+          2.0,
+          5.0,
+          10.0
+        ],
+        "ALFA_BASE_DBCM": 1.0,
+        "ALFA_FUERA_TABLA_1_M": 10000.0,
+        "N_PUNTOS": 4096,
+        "VENTANA_PS": 8.0,
+        "N_PASOS": 1200,
+        "BANDAS_NM": [
+          [
+            1250,
+            1350
+          ],
+          [
+            1400,
+            1450
+          ],
+          [
+            1650,
+            1700
+          ],
+          [
+            1800,
+            1900
+          ]
+        ],
+        "ABSORCION_AGUA": [
+          true,
+          false
+        ],
+        "PERFIL": "rapido"
+      }
+    },
+    "ed3d2530255df3f5": {
+      "generado": "2026-11-19T21:11:22-05:00",
+      "config": {
+        "W_UM": [
+          1.0,
+          1.5,
+          2.2
+        ],
+        "POL": "te",
+        "ENERGIAS_PJ": [
+          100.0,
+          300.0,
+          1000.0
+        ],
+        "T_FWHM_FS": 100.0,
+        "LAMBDA0_NM": 1550.0,
+        "Z_MM": [
+          2.0,
+          5.0,
+          10.0
+        ],
+        "ALFA_BASE_DBCM": 1.0,
+        "ALFA_FUERA_TABLA_1_M": 10000.0,
+        "N_PUNTOS": 8192,
+        "VENTANA_PS": 8.0,
+        "N_PASOS": 3000,
+        "BANDAS_NM": [
+          [
+            1250,
+            1350
+          ],
+          [
+            1400,
+            1450
+          ],
+          [
+            1650,
+            1700
+          ],
+          [
+            1800,
+            1900
+          ]
+        ],
+        "ABSORCION_AGUA": [
+          true,
+          false
+        ],
+        "PERFIL": "completo"
+      }
+    }
+  }
+}

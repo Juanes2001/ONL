@@ -84,6 +84,11 @@ NINGÚN proceso fdtd-engine,
 y NINGÚN .fsp nuevo en el directorio de trabajo del motor.
 ```
 
+**Variante MODE/FDE** (vista en ONL el 2026-11-19 y en la tesis el 2026-10-13):
+`mode-solutions.exe` vivo con la CPU congelada en ~3 s, < 100 MB, el log parado en
+`abriendo sesion MODE` y ningún archivo nuevo del paso. Mismo diagnóstico: murió abriendo la
+sesión. Qué hacer en ONL: skill `lumerical-arranque-simulaciones`, sección "El cuelgue de apertura".
+
 Cómo mirarlo desde WSL, sin tocar nada:
 
 ```bash

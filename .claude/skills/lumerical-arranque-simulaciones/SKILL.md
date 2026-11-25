@@ -113,3 +113,67 @@ trampas ya resueltas y arranca a la primera.
 
 Y todo paso llama `almacen.preparar_paso(PASO, cfg)` al empezar (CLAUDE.md §7);
 si el paso elige motor, **después** de resolverlo.
+
+## Local o cluster: decidirlo antes de escribir una línea
+
+| | **LOCAL** (esta máquina) | **CLUSTER** (wegener) |
+|---|---|---|
+| Lumerical | v202 en Windows | v261 (2026R1) en Docker |
+| Se lanza con | `lumapi` directo, Python de Windows (vía `main.py` con el Python de Linux) | `sbatch` → Docker → `python3` de Lumerical |
+| Paquetes | numpy, scipy, **h5py**, matplotlib | numpy, scipy, matplotlib · **sin h5py ni pandas** |
+| Salida | HDF5 con `flags/computed` | NPZ + JSON + `checkpoint.csv` |
+| Código en | `proyecto-final/simulaciones/<estudio>/` | `proyecto-final/cluster/<estudio>/` |
+| Para qué | FDE/MODE, varFDTD, GNLSE de una corrida, figuras | FDTD 3D caro, ensambles y barridos paralelos |
+
+Si cabe en local (sesión ~1 GB con la RAM que dé `ram_lumerical.py`, < 6 h), se hace aquí. Lo
+demás → skill `cluster-wegener-ordenes`. **Los dos protocolos no se mezclan.**
+
+## El cuelgue de apertura (MODE y FDTD) y qué hacer en ONL
+
+Es el fallo local más frecuente: la tesis lo registró una decena de veces entre septiembre y
+octubre de 2026, y ONL lo tuvo en su primer `paso00` (2026-11-19). **Firma** (las tres a la vez):
+
+- `mode-solutions.exe` (o `fdtd-solutions.exe`) **vivo con el tiempo de CPU congelado** en ~3 s
+  (MODE; ~7 s en FDTD) entre dos miradas separadas ≥ 30 s;
+- memoria pequeña (**< ~100 MB**; una sesión de FDE trabajando ronda 0.6–1 GB);
+- el log se quedó en `abriendo sesion MODE` y **no aparece ningún archivo nuevo** del paso (ni
+  `.fsp` ni HDF5 nuevos).
+
+Cómo mirarlo, sin tocar nada:
+```bash
+/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -Command \
+  "Get-Process | Where-Object {\$_.ProcessName -match 'mode|fdtd|ansys|python'} | \
+   Select-Object Id,ProcessName,CPU,@{n='MB';e={[int](\$_.WorkingSet64/1MB)}},StartTime | Format-Table -AutoSize"
+```
+Repetir a los ≥ 30 s: si `CPU` no se mueve y `MB` sigue pequeño, es el cuelgue, no una carga lenta.
+
+Qué hacer (en ONL la autorización de matar sin preguntar **no se hereda** de la tesis):
+1. **Guardar la evidencia**: `tasklist.exe /V /FO CSV` filtrado, `tail -50` del log y listado de
+   `resultados/<paso>/`, en el scratchpad.
+2. **Informar a Juanes con cifras** (hora de inicio, CPU, MB) y pedir permiso para cerrar ese intento.
+   Solo se cierran procesos **de ONL** (lanzados por este `main.py`), nunca de la tesis.
+3. Si el auto-modo bloquea el `taskkill`, **no se rodea**: Juanes lo ejecuta desde el prompt con
+   `! taskkill.exe /PID <pid_mode> /F` y `! taskkill.exe /PID <pid_python> /F`.
+4. Relanzar el mismo comando (con `--reanudar` si era un barrido). En la tesis la sesión abría en
+   segundos tras el relanzamiento (13 s el 2026-10-04).
+5. **Máximo 2 reinicios por trabajo.** Al tercer cuelgue se para y se avisa: un cuelgue que se repite
+   no es mala suerte (mirar entonces si hay otra sesión de Lumerical reteniendo la plaza).
+
+## Colas largas (varios pasos o varias horas)
+
+- Un paso suelto: `run_in_background`, sin `setsid`.
+- Una cola de horas: `nohup setsid` y un vigía `until grep FIN <log>`; **en serie**, con ~45 s entre
+  sesiones (una plaza de licencia); cada paso se salta si su resultado ya existe; un log por paso y
+  un `cola_<tanda>.log` con `[fecha] inicio/fin (rc N)`.
+- Una cola que podría sobrevivir a un apagado del equipo se lanza **solo con la luz verde de Juanes**.
+- Si algo va a tardar más de ~5 min: avisar y vigilar con la skill `vigilancia-procesos-largos`.
+
+## Anatomía de un estudio local y convenciones
+
+`main.py` lanza cada paso en un **subproceso** (intérprete limpio, su propia sesión, un fallo no
+tumba a los demás). Comandos: `--listar`, `--perfil rapido`, `--solo <paso>`, `--desde/--hasta`,
+`--continuar`, `--escenario <nombre>`, `--reanudar`. Resultados en `resultados/<paso>/<firma>/` con
+`salida.json` (contrato) + HDF5; misma firma = misma carpeta (se borra y regenera; por eso existe
+`--reanudar`). A Lumerical todo en SI; `SPEED_OF_LIGHT = 299_792_458.0`; HDF5 preasignado con NaN y
+`flush()` tras cada punto; figuras PNG + PDF; `.fsp/.lms/.mat` nunca al repo.
+Referencia completa: `notas/Ficha_protocolos_simulacion_Lumerical_local_y_cluster.md` (Parte A).

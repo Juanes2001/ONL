@@ -1,0 +1,98 @@
+{
+  "actual": "17bc68481afd15f4",
+  "firmas": {
+    "8e35f895983e6973": {
+      "generado": "2026-11-19T20:12:43-05:00",
+      "config": {
+        "H_UM": 0.4,
+        "W_UM": [
+          1.5
+        ],
+        "N_ANALITO": [
+          1.33,
+          1.37
+        ],
+        "LAMBDA_UM": [
+          1.2,
+          1.3,
+          1.4,
+          1.5,
+          1.6,
+          1.7,
+          1.8,
+          1.9,
+          2.0
+        ],
+        "N_MODOS": 16,
+        "Y_MARGEN_UM": 3.0,
+        "Z_ABAJO_UM": 3.0,
+        "Z_ARRIBA_UM": 3.0,
+        "MALLA_Y": 70,
+        "MALLA_Z": 60,
+        "MALLA_FINA_NM": 20.0,
+        "MALLA_FINA_PAD_UM": 0.3,
+        "MATERIALES_DISPERSIVOS": true,
+        "ANCLAR_A_TESIS": true,
+        "ANALITO_DISPERSIVO": true,
+        "PERFIL": "rapido"
+      }
+    },
+    "17bc68481afd15f4": {
+      "generado": "2026-11-19T20:14:10-05:00",
+      "config": {
+        "H_UM": 0.4,
+        "W_UM": [
+          1.0,
+          1.5,
+          2.2
+        ],
+        "N_ANALITO": [
+          1.33,
+          1.34,
+          1.35,
+          1.36,
+          1.37
+        ],
+        "LAMBDA_UM": [
+          1.0,
+          1.05,
+          1.1,
+          1.15,
+          1.2,
+          1.25,
+          1.3,
+          1.35,
+          1.4,
+          1.45,
+          1.5,
+          1.55,
+          1.6,
+          1.65,
+          1.7,
+          1.75,
+          1.8,
+          1.85,
+          1.9,
+          1.95,
+          2.0,
+          2.05,
+          2.1,
+          2.15,
+          2.2
+        ],
+        "N_MODOS": 16,
+        "Y_MARGEN_UM": 3.0,
+        "Z_ABAJO_UM": 3.0,
+        "Z_ARRIBA_UM": 3.0,
+        "MALLA_Y": 120,
+        "MALLA_Z": 100,
+        "MALLA_FINA_NM": 10.0,
+        "MALLA_FINA_PAD_UM": 0.3,
+        "MATERIALES_DISPERSIVOS": true,
+        "ANCLAR_A_TESIS": true,
+        "ANALITO_DISPERSIVO": true,
+        "PERFIL": "completo"
+      }
+    }
+  }
+}

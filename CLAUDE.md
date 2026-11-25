@@ -37,6 +37,18 @@ decisiones pendientes).
 - Las figuras llevan ejes con magnitud y unidades.
 - Al cerrar cada sesión, registrar lo hecho y lo pendiente en `notas/bitacora-sesiones.md`.
 
+## Reparto de trabajo entre modelos (Juanes, 2026-11-25)
+
+- **Modelo principal (Opus): piensa.** Física, diseño de estudios, decisiones, interpretación y
+  revisión final. Conserva el código y el lanzamiento de simulaciones, que exigen esas decisiones.
+- **`documentalista` (Sonnet):** lectura extensa y redacción de documentos (.md, .tex, PDF).
+- **`archivista` (Haiku):** mover, renombrar y organizar archivos del proyecto. Nunca borra.
+- Definidos en `.claude/agents/`. El encargo debe ser autosuficiente: objetivo, archivos fuente,
+  cifras y conclusiones ya decididas, ruta de salida y criterio de terminado. Los agentes no ven
+  la conversación.
+- Opus comprueba las cifras y afirmaciones clave de lo que devuelven antes de informar a Juanes.
+- Excepción: una lectura o edición de pocas líneas la hace Opus si delegarla costaría más.
+
 ## Simulaciones Lumerical (local, vía lumapi)
 
 Protocolo heredado del repo de tesis `../fotonica-integrada` (solo lectura; copiado el

@@ -29,9 +29,9 @@ Thumbs.db
 *:Zone.Identifier
 
 # Bibliografía con derechos de autor (se comparte por fuera del repo)
-bibliografia/*.pdf
-bibliografia/*.djvu
-bibliografia/*.epub
+bibliografia/**/*.pdf
+bibliografia/**/*.djvu
+bibliografia/**/*.epub
 
 # Simulaciones Lumerical: archivos pesados fuera del repo
 *.fsp
@@ -51,3 +51,21 @@ __pycache__/
 # Tectonic (binario y tarball descargados para compilar LaTeX; no van al repo)
 talleres/**/tectonic
 talleres/**/t.tar.gz
+
+# Archivos con IP, cuenta o servidor de licencias del cluster (repo público): solo local.
+notas/Ficha_protocolos_simulacion_Lumerical_local_y_cluster.md
+.claude/skills/cluster-wegener-ordenes/SKILL.md
+scripts/entry_cluster
+scripts/cluster/vigia.sh
+scripts/cluster/progreso.sh
+proyecto-final/cluster/_plantilla/run_lumerical_smoke.slurm
+
+# PDF de terceros (profesor, notas de otros cursos, enunciados): derechos de autor, solo local.
+notas/Hagan, Kik & Van Stryland - Fundamentals of optical science.pdf
+notas/Programa Óptica No Lineal_02_2026.pdf
+notas/class1.pdf
+notas/class2.pdf
+notas/nlo_presentation.pdf
+notas/examen-1/Classes9.pdf
+talleres/Tarea 3 Optica No Lineal (1).pdf
+talleres/Tarea2-OpticaNoLineal (1).pdf

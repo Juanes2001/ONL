@@ -1,0 +1,392 @@
+\documentclass[10pt]{article}
+% Guía de estado del arte: óptica no lineal en SiN y punto de partida para simular.
+% Síntesis de los tres informes de proyecto-final/reports/ (2026-10 / 2026-11).
+% Compilar:  ../../talleres/taller-02-dispersion-polarizacion/tectonic estado-del-arte-SiN-no-lineal.tex
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,longtable,tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage[letterpaper,margin=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\graphicspath{{figuras/}}
+
+\definecolor{tema}{RGB}{20,60,120}
+\definecolor{caja}{RGB}{235,241,250}
+\definecolor{idea}{RGB}{245,245,235}
+\definecolor{alerta}{RGB}{170,30,30}
+\titleformat{\section}{\Large\bfseries\color{tema}}{\thesection.}{0.5em}{}[\vspace{-0.4ex}\color{tema}\rule{\linewidth}{0.8pt}]
+\titleformat{\subsection}{\large\bfseries\color{tema}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{3ex}{1.5ex}
+\titlespacing*{\subsection}{0pt}{2.2ex}{0.8ex}
+\setlist{itemsep=0.3ex,topsep=0.6ex,leftmargin=1.5em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8ex}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small ONL 2026-II — Proyecto final — Estado del arte: SiN no lineal}
+\rhead{\small p.~\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\newcommand{\E}{\mathbf E}
+\setlength{\tabcolsep}{4pt}
+\newcommand{\SiN}{Si$_3$N$_4$}
+\newcommand{\um}{\,$\mu$m}
+\newcommand{\ojo}[1]{{\color{alerta}\textbf{Ojo:} #1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\small\nolinkurl{#1}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{\small\nolinkurl{arXiv:#1}}}
+\newcommand{\estrella}{$\star$}
+\newtcolorbox{clave}[1][]{enhanced,breakable,colback=caja,colframe=tema,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,#1}
+\newtcolorbox{idea}[1][Lo que hay que llevarse]{enhanced,breakable,colback=idea,colframe=black!25,boxrule=0.4pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,title={#1},coltitle=black,colbacktitle=black!8,fonttitle=\bfseries\small}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{tema} Óptica no lineal en nitruro de silicio}\\[0.6ex]
+{\large Estado del arte, artículos clave y primeros cálculos para empezar a simular}\\[1ex]
+{\small Óptica No Lineal 2026-II — Proyecto final (supercontinuo y anillo add-drop en SiN) — 2026-11-19}
+\end{center}
+
+\begin{clave}
+\textbf{Qué es este documento.} Es una síntesis para imprimir de los tres informes de estado del arte del proyecto, que están en \texttt{proyecto-final/reports/}:
+\begin{enumerate}[nosep]
+\item \emph{Propiedades no lineales SiN y Si} (búsqueda de nov.~2021 a nov.~2026; 21 referencias clave);
+\item \emph{Estado del arte supercontinuo en anillos} (118 referencias);
+\item \emph{Simulación no lineal anillos add drop} (51 referencias más la documentación de Ansys).
+\end{enumerate}
+Para cada tema dice qué se sabe, con números; cuáles son los artículos representativos y qué sacar de cada uno; y qué fórmulas y valores usar para los primeros cálculos en Python y en Lumerical. La sección~6 trae cálculos hechos con \texttt{guia-estado-del-arte/codigo/primeros\_numeros.py}.
+
+\textbf{Actualización del 2026-11-19 (lecturas).} Se leyeron completos los \textbf{44} artículos citados: 35 en la web (editor, PMC, repositorio institucional o arXiv) y 9 con el PDF que descargó Juanes (en \nolinkurl{bibliografia/papers/leidos/2026-11-19/}). De cada uno hay una ficha \texttt{.md} con toda su información en \nolinkurl{proyecto-final/lecturas/2026-11-19/}, cuyo índice está en \texttt{INDICE.md}. \textbf{No queda nada por descargar.} El texto quedó corregido con lo que se encontró en las lecturas.
+
+\textbf{Convenciones.} Unidades SI. La GNLSE va en la convención de Agrawal ($e^{-i\omega t}$, $\beta_2>0$ es dispersión normal). En anillos, $D_2>0$ es dispersión anómala. Marcas: \estrella{} = lectura prioritaria; \textbf{OA} = acceso abierto; [NV] = dato no verificado en la fuente primaria (no usarlo sin cotejar).
+\end{clave}
+
+%=====================================================================
+\section*{Resumen en cinco frases}
+\addcontentsline{toc}{section}{Resumen en cinco frases}
+\begin{enumerate}
+\item \textbf{Los números del material ya no son el problema.} En \SiN{} estequiométrico, $n_2=(2.2\text{–}2.4)\times10^{-19}$ m$^2$/W a 1550 nm, sin absorción de dos fotones (TPA). El índice lineal de la película fija $n_2$ (regla de Miller). El Raman es débil y el caso base usa $f_R=0$.
+\item \textbf{La guía del proyecto (\SiN{} de 400 nm a 1550 nm) tiene dispersión normal}, con $\beta_2\approx+400$ a $+800$ ps$^2$/km estimado por interpolación. \textbf{Nadie ha publicado su $\beta_2$}: ese número sale del FDE, y es el primero que hay que calcular.
+\item \textbf{En dispersión normal, el supercontinuo es coherente y plano}, por automodulación de fase (SPM) más rompimiento de onda (OWB), \textbf{pero de menos de una octava} con energías de pJ a decenas de pJ. La octava ANDi publicada (Rebolledo-Salgado 2022) usa una guía mucho más gruesa ($2700\times690$ nm, $\beta_2=44$ ps$^2$/km, 20 cm). La única octava en 400 nm (Mbonde 2023) \emph{no} es normal: el recubrimiento de TeO$_2$ vuelve anómala la guía.
+\item \textbf{En el anillo, el ``supercontinuo'' es un solitón disipativo más ondas dispersivas}, y exige dispersión anómala, $Q\geq10^6$ y películas de 740–800 nm. Con 400 nm solo hay pulsos oscuros, de 35–90 nm de ancho, y necesitan un mecanismo de arranque.
+\item \textbf{El agua absorbe 47.5 dB/cm a 1550 nm}, de modo que los anillos de SiN en agua tienen $Q\approx10^4$ y el umbral paramétrico sube a $\sim10^2$ W. La arquitectura coherente es separar funciones: generar la luz ancha en una guía recta o en un anillo con óxido, y sensar con el add-drop acuoso en régimen lineal. Esa combinación no tiene antecedente publicado.
+\end{enumerate}
+
+%=====================================================================
+\section{Punto de partida: la plataforma y la pregunta}
+Datos de la tesis (\texttt{proyecto-final/contexto-fotonica-integrada.md}; manda el repo de la tesis):
+
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Núcleo & \SiN{} LPCVD, \textbf{400 nm} de espesor (único espesor de la fundición ANT), $n=1.99$ \\
+Cladding inferior & SiO$_2$, $n=1.4469$ \\
+Sensor (strip) & $850\times400$ nm, cladding de agua ($n=1.33$–$1.37$, volumen), TE$_0$, $R\approx18$–19\um \\
+Anillo en agua (FDTD 3D) & $Q_L=9\,536$, FWHM 163 pm, $n_g=2.039$, FSR 10.26 nm, $\kappa_{1,2}\approx0.2$ \\
+Pérdida del sensor & 9.3–12.3 dB/cm en guía recta ($\Gamma_{\rm agua}\approx0.195$); 47 dB/cm del agua pura \\
+Espectrómetros & strip $800\times400$ nm en SiO$_2$, $Q_{\rm int}\approx3.7\times10^5$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{La pregunta del proyecto}: ¿qué fenómenos $\chi^{(3)}$ (SPM, supercontinuo, peine Kerr o pulsos oscuros) son accesibles con esta sección y con una bomba de laboratorio en banda C? Y, dada la respuesta, ¿dónde conviene ponerlos en el chip?
+
+%=====================================================================
+\section{Estado del arte I — propiedades no lineales del SiN (y el Si como contraste)}
+\subsection{Qué se sabe}
+\begin{itemize}
+\item \textbf{$n_2$ del \SiN.} Gao et al.\ (2022) separan el Kerr del efecto térmico con espectroscopía fototérmica en cavidad y obtienen $(2.2\pm0.1)\times10^{-19}$ m$^2$/W para LPCVD recocido ($n_0=2.00$), un 8\,\% por debajo del valor clásico de Ikeda (2008), $2.4\times10^{-19}$ m$^2$/W. Esa comparación cruza procesos: Ikeda midió SiN \emph{PECVD} de 500 nm. El $n_2$ sale del anillo all-pass ($Q=35\,600$), sin incertidumbre reportada; el add-drop ($Q=12\,900$) solo se usó para el efecto térmico. Tian et al.\ (2026, Tabla~1, \textbf{verificada}) miden la dependencia con la estequiometría: 1.62 / 2.25 / 2.35 / 2.44 $\times10^{-19}$ m$^2$/W para $n_0=1.907$ / 1.978 / 1.988 / 1.995, con incertidumbres de 1–2\,\% de repetibilidad. \textbf{Regla práctica} (regla de Miller del artículo): $n_2\propto(n_0^2-1)^4/n_0^2$, lo que da $\approx2.0\times10^{-19}$ m$^2$/W para $n_0=1.95$.
+\item \textbf{Discrepancia abierta: Porcel (2017)} reproduce la forma de su SC con una GNLSE sin parámetros ajustables, pero necesita unas 3.6 veces menos energía que el experimento. Concluye que el $n_2$ de su \SiN{} LPCVD es $\approx6.7\times10^{-20}$ m$^2$/W, 3.6 veces menor que el de Ikeda. Choca con Gao 2022 y Tian 2026, que miden directamente $\approx2.2$–$2.4\times10^{-19}$. Se mantiene el valor central y se agrega un barrido de sensibilidad con $\gamma/3.6$.
+\item \textbf{Sin TPA a 1550 nm.} No se observa pérdida no lineal hasta 12 GW/cm$^2$ (Tan 2010), así que la GNLSE del SiN no lleva término de portadores. Esta es la razón del liderazgo del SiN frente al Si.
+\item \textbf{Raman.} Es la parte menos firme. Karpov (2016) infiere un tiempo de choque $\tau_R\sim20$ fs, con una ambigüedad de $2\pi$ por resolver leyendo el PRL. Caso base: $f_R=0$; el Raman queda como prueba de sensibilidad.
+\item \textbf{Dispersión lineal del material.} Se usa el Sellmeier de Luke (2015) ($n\approx1.996$ a 1550 nm; 0.31–5.5\um). \textbf{Verificado contra el PDF}: la ec.~(1) de Luke está en nm ($C_1=135.3406$, $C_2=1\,239\,842$; válida de 310 a 5504 nm) y, pasada a $\mu$m, coincide exactamente con \texttt{n\_sin\_sellmeier} del repo (3.0249, 0.1353406, 40314, 1239.842). Ambas dan $n(1.55\,\mu\mathrm m)=1.996280$. No hay que cambiar nada. Moille (2021) muestra que la razón NH$_3$/DCS del proceso cambia la dispersión del material lo suficiente como para mover la del resonador.
+\item \textbf{Pérdidas.} El piso del material LPCVD es 0.12 dB/m (Gao 2022). En la guía se supone 0.5 dB/cm con óxido. Las películas de baja temperatura (PECVD deuterado) dan 1.8–6 dB/m.
+\item \textbf{Silicio, como contraste}: $n_2=5.2\times10^{-18}$ m$^2$/W y $\beta_{\rm TPA}=0.76$ cm/GW en guía a 1.55\um\ (Sinclair 2019; Lafforgue 2022 da $6.3\times10^{-18}$), con FOM $=n_2/(\lambda\beta_{\rm TPA})\approx0.44$. Con $A_{\rm eff}\approx0.1$\,$\mu$m$^2$, $\gamma_{\rm Si}\approx210+38i$ W$^{-1}$m$^{-1}$: ensancha unas 200 veces más por vatio que el SiN, pero la TPA se lleva la potencia en $\sim0.13$ mm a 100 W de pico. Por eso, a 1550 nm el SiN gana en ancho total y en coherencia.
+\end{itemize}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{0.32\linewidth}p{0.22\linewidth}p{0.36\linewidth}}
+\toprule
+Entrada de la GNLSE (SiN) & Valor central & Barrido / comentario\\\midrule
+$n_2$ del núcleo (1550 nm) & $2.4\times10^{-19}$ m$^2$/W & $2.2$–$2.5\times10^{-19}$; Miller (Tian) si $n_0<1.98$; sensibilidad: $\gamma/3.6$ (Porcel)\\
+$n_2$ del cladding & SiO$_2$: $2.2\times10^{-20}$ & agua: $2.7\times10^{-20}$ [NV]; su peso en $\gamma$ es pequeño\\
+$\beta_{\rm TPA}$, 3PA, portadores & 0 & no aplican en SiN a 1550 nm\\
+Raman & $f_R=0$ & $f_R\leq0.2$ o $T_R\approx20$ fs (resolver el $2\pi$)\\
+Choque & $\tau_{\rm sh}=1/\omega_0=0.82$ fs & más la corrección por la dispersión de $A_{\rm eff}$\\
+Pérdida lineal & 0.5 dB/cm (óxido) & 0.06–1 dB/cm; en agua $\Gamma_{\rm agua}\alpha_{\rm agua}\approx$ 5–15 dB/cm\\
+$\gamma$ esperado & $\approx1$ W$^{-1}$m$^{-1}$ & $A_{\rm eff}\approx1$\,$\mu$m$^2$ supuesto; sale del FDE (histórico 1.2–1.4)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Artículos: fichas leídas}
+\textbf{Leídos} (fichas en \nolinkurl{lecturas/2026-11-19/01-propiedades-material/}): Gao 2022 ($n_2$ fototérmico), Afshar \& Monro 2009 ($\gamma$ vectorial, Ec.~39 verificada), Moille 2021 (estequiometría), Moss 2013, Lafforgue 2022 (revisión Si/SiN), Lin 2007 (modelo del Si), Sinclair 2019 y Lægsgaard 2007 ($A_{\rm eff}(\omega)$ en la GNLSE).
+
+\textbf{Leídos con el PDF descargado}: Ikeda 2008 (método térmico/Kerr), Luke 2015 (Sellmeier, verificado) y Tian 2026 (pares $(n_0,n_2)$ verificados).
+
+%=====================================================================
+\section{Estado del arte II — supercontinuo en guías de SiN}
+\subsection{Qué se sabe}
+\textbf{Línea base, en dispersión anómala con películas gruesas.} El mecanismo es la fisión de solitones más ondas dispersivas:
+\begin{itemize}[nosep]
+\item Halir et al.\ (2012), primer SC en SiN: 665–2025 nm con 160 pJ, en una guía de $1100\times720$ nm y 4.3 cm, con bomba a 1335 nm, $\gamma=1.2$ W$^{-1}$m$^{-1}$ y 0.8 dB/cm.
+\item Epping (2015): 470–2130 nm, bombeando a 1064 nm en una guía de 1\um\ de espesor (modo TM).
+\item Johnson (2015): octava coherente.
+\item Porcel (2017): de 526 nm a al menos 2584 nm (límite del OSA) en una guía de $1.0\times0.9$\um\ (modo TM) de 6 mm, con 120 fs y 1.4 nJ en la guía. Usa $\gamma=1.01$ W$^{-1}$m$^{-1}$, $\tau_{\rm sh}=1.9$ fs y sin Raman; los $\beta_k$ (hasta orden 19) no se publican.
+\end{itemize}
+\textbf{Frente 2022–2026.}
+\begin{itemize}[nosep]
+\item Láseres de fibra compactos: Zhang (2025) obtiene 350–3280 nm con 73 fs, 1 GHz y 110 pJ.
+\item Películas deuteradas de baja temperatura: Wang (2026) logra 587–1883 nm en una guía de $1500\times800$ nm y 5.21 cm, en régimen \emph{anómalo} ($\beta_2=-53.5$ ps$^2$/km). Bombea con pulsos de $\approx400$ fs y 729 pJ en la guía (los 1.7 nJ son antes del acoplo). La GNLSE (split-step, hasta $\beta_4$, sin Raman, 50 realizaciones de ruido) reproduce el espectro. $|g_{12}|=0.81$ es un promedio medido solo a 350 pJ; a 1.7 nJ la simulación da $\approx0.1$.
+\item Ondas dispersivas hacia el UV.
+\end{itemize}
+
+\textbf{El régimen del proyecto, dispersión normal (ANDi), tiene poca experimentación.}
+\begin{itemize}
+\item Rebolledo-Salgado (2022) es el trabajo experimental principal, pero \textbf{no con 400 nm}. Su espiral mide $2700\times690$ nm y 20 cm, con $\beta_2=44$ ps$^2$/km medido (15 simulado), $\gamma=0.7$ W$^{-1}$m$^{-1}$ y 2.09 dB/m. Con pulsos de 0.5 ps (peine EO de 25 GHz) solo hay SPM, con un ensanchamiento de 2.5×. La octava (1010–2020 nm, coherente, $|g_{12}|\approx1$ simulada) sale con unos 50 fs y 328 pJ; el OWB empieza hacia 24 pJ. Con el $\beta_2$ de 400 nm, entre 5 y 20 veces mayor, y con más pérdida, el ancho será bastante menor.
+\item Ren (2024) propone, numéricamente, una dispersión ANDi plana ``en silla de montar'' (losa de 400 nm más tiras de 1350 nm con un slot de 200 nm, suspendida en aire; ninguna geometría es cercana a una strip de 400 nm). Bombeando a 960 nm obtiene 638–1477 nm a $-6$ dB, con 250 fs y 30 kW de pico; a 1600 nm, 1089–2363 nm a $-10$ dB. Su OWB ocurre a $\approx2$ mm, y la fórmula de $z_{\rm WB}$ de la sección~6 da 2.3 mm.
+\item Heidt (2010) es la teoría del SC en ANDi, pero en fibra (bomba a 1080 nm, 50 fs, 90 kW, 10 cm, $|g_{12}|=1$). Trata el OWB solo de forma cualitativa: \textbf{no trae} la fórmula de $z_{\rm WB}$ ni la del ancho máximo; esas se citan a Finot 2008 o a Brès 2023.
+\item \textbf{Mbonde (2023) es un contraejemplo, no un análogo.} Usa \SiN{} de $1.6\times0.4$\um\ con 424 nm de TeO$_2$ encima y 6.7 cm de largo. Su Fig.~1d muestra que \emph{la guía de 400 nm sin recubrir es normal}; el TeO$_2$ la vuelve anómala ($\beta_2\approx-260$ ps$^2$/km leído de la figura) y sube $\gamma$ a 2.5 W$^{-1}$m$^{-1}$ (ajustado). La octava (0.94–1.93\um) sale por fisión de solitones con 258 W de pico (100 fs, 29.3 pJ, 1565 nm). Sirve como caso de validación de la GNLSE en régimen anómalo.
+\item \textbf{No hay ningún SC experimental en \SiN{} estequiométrico de $\leq400$ nm sin recubrimiento, ni ninguno con cladding de agua o líquido.} Ese es el hueco del proyecto.
+\end{itemize}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{0.21\linewidth}p{0.2\linewidth}p{0.16\linewidth}p{0.11\linewidth}p{0.15\linewidth}p{0.06\linewidth}}
+\toprule
+Trabajo & Guía & Bomba & Energía/pico & Espectro & Rég.\\\midrule
+Halir 2012 & $1100\times720$ nm, 4.3 cm & 1335 nm & 160 pJ & 665–2025 nm & an.\\
+Porcel 2017 & $1.0\times0.9$\um, 6 mm & 1.56\um, 120 fs & 1.4 nJ & 526–$\geq$2584 nm & an.\\
+Rebolledo-S. 2022 & $2700\times690$ nm, 20 cm & 1560 nm, $\sim$50 fs & 328 pJ & 1010–2020 nm & norm.\\
+Mbonde 2023 & \textbf{400 nm + TeO$_2$} & 1565 nm, 100 fs & 258 W & 0.94–1.93\um & an.\\
+Ren 2024 (num.) & ANDi plana, suspendida & 960 nm, 250 fs & 30 kW & 638–1477 nm & norm.\\
+Zhang 2025 & baja pérdida & 1556 nm, 73 fs & 110 pJ & 350–3280 nm & an.\\
+Wang 2026 & deuterado $1500\times800$ nm & 1555 nm, $\approx$400 fs & 0.73 nJ & 587–1883 nm & an.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Artículos: fichas leídas}
+\textbf{Leídos} (fichas en \nolinkurl{lecturas/2026-11-19/02-supercontinuo-guia/}): Rebolledo-Salgado 2022, Mbonde 2023, Epping 2015, Brès 2023 (revisión; ecs.~12–13 de $g_{12}$ y $L_{\rm WB}$) y Hult 2007 (RK4IP). Agrawal está en \texttt{bibliografia/}: §2.3 GNLSE (p.~31), §4.2 SPM con GVD y rompimiento de onda (p.~89) y §12.3–12.4 SC (pp.~469–495); página del PDF = libro + 4.
+
+\textbf{Leídos con el PDF descargado}: Dudley 2006 (GNLSE ec.~2, $|g_{12}|$ ec.~6; los parámetros de su Fig.~3 coinciden con \texttt{SCGBookCode/test\_Dudley.m}, salvo $\tau_{\rm sh}$ y $h_R$; en dispersión normal da un SC coherente pero más angosto, y no trata el OWB), Heidt 2010, Porcel 2017, Ren 2024, Wang 2026 y Halir 2012.
+
+%=====================================================================
+\section{Estado del arte III — no linealidad en microanillos (all-pass y add-drop)}
+\subsection{Qué se sabe}
+\begin{itemize}
+\item \textbf{Vocabulario.} En un microanillo, el espectro ancho es un \emph{solitón de Kerr disipativo} (DKS) que emite ondas dispersivas (OD) donde la dispersión integrada $D_{\rm int}(\mu)$ cruza cero. ``Supercontinuo resonante'' se reserva para el bombeo pulsado (Anderson 2021). En el informe conviene decir ``peine de solitón de banda ancha asistido por OD''.
+\item \textbf{Física.} Es la ecuación de Lugiato–Lefever (LLE), con $\omega_\mu=\omega_0+D_1\mu+D_2\mu^2/2+D_3\mu^3/6+\dots$ y $D_2=-(c/n_g)D_1^2\beta_2$. Un $D_2$ puro no radia. Con $D_3$ aparece una OD cerca de $\mu_{\rm DW}=-3D_2/D_3$, y con $D_4<0$ aparecen dos OD, que es la receta de la octava. A diferencia del SC en guía, en la cavidad la OD se sintoniza con la desintonía del láser.
+\item \textbf{Ancho del peine} (Coen \& Erkintalo 2013): $\Delta f\simeq(0.315/1.763)\sqrt{2\gamma P_{\rm in}\mathcal F/(\pi|\beta_2|)}$. Supone dispersión anómala, $\Delta=X$ y acoplo crítico (no aplica al anillo de 400 nm). Duplicar $Q$ o $P_{\rm in}$ da solo $\sqrt2$ más ancho; la palanca fuerte es bajar $|\beta_2|$.
+\item \textbf{Octavas en \SiN}: películas de 740–800 nm, FSR $\approx1$ THz, $Q\approx10^6$, 40–450 mW en el bus (Li 2017; Pfeiffer 2017). Un error de 10 nm en el espesor mueve la OD 5 THz. El umbral récord es 330\,$\mu$W con $Q_L=3.5\times10^7$ (Ji 2017), lo que confirma $P_{\rm th}\propto1/Q_L^2$.
+\item \textbf{La dispersión anómala a 1550 nm exige más de 600–700 nm de espesor.} Por debajo de eso solo funcionan trucos de acoplo: pistas concéntricas en 300 nm (Kim 2017; su $D\approx-1200$ ps/(nm·km) es el del modo TE$_1$ de una guía de $2750\times300$ nm, es decir $\beta_2\approx+1530$ ps$^2$/km), anillos acoplados en 50–100 nm (Liu 2025) o cladding de aire en 410–430 nm bombeando en 780–1060 nm (Moille 2025). \textbf{No existe ningún peine Kerr en \SiN{} de 400 nm a 1550 nm.}
+\item \textbf{Dispersión normal: pulsos oscuros o platicones.} Tienen 35–90 nm de ancho y una eficiencia en el chip del 20–41\,\%, muy superior al 1–5\,\% del DKS. Requieren $Q_L\gtrsim10^6$ (Xue: $Q_L=7.7$–$8.6\times10^5$ con $\approx1$ W en el bus; Lihachev: $Q_0=10^7$ con $\leq20$ mW), de 20 mW a 1 W, y un \emph{arranque}, porque en dispersión normal no hay inestabilidad modulacional (MI) con bombeo CW. Los arranques demostrados son: un cruce evitado de modos (Xue 2015; Liu 2014), anillos acoplados con calefactores (Kim 2019, 40.6\,\%), un cristal fotónico en el anillo (Yu 2022) y el self-injection locking (Lihachev 2022). Con $\beta_2\sim+500$ ps$^2$/km, entre 2.5 y 5 veces el de esos dispositivos (Xue: 191 ps$^2$/km; Lihachev: $\approx94$ ps$^2$/km), lo esperable son peines de decenas de nm.
+\item \textbf{Bombeo pulsado.} Obrzud (2017) demuestra el solitón determinista bajo el umbral CW, en un Fabry–Pérot de fibra ($Q\approx3\times10^7$), no en chip. Anderson (2021) obtiene 64 THz con $\sim2200$ líneas a 28 GHz. En dispersión normal ya no hace falta el cruce de modos (Xu 2021), pero se necesita un FSR de 10–30 GHz y $Q\geq10^6$.
+\item \textbf{El agua vuelve la dispersión menos normal.} Diakonov (800 nm) y Moille (aire) muestran que bajar el índice del cladding reduce la dispersión normal, así que el $\beta_2$ de 400 nm con agua podría ser menor que los $+400$ a $+800$ ps$^2$/km interpolados con óxido. Lo decide el FDE.
+\item \textbf{Agua.} Absorbe 0.10 dB/cm a 780 nm, 0.64 dB/cm a 1069 nm, $\sim6$ dB/cm a 1300 nm y \textbf{47.5 dB/cm a 1549 nm}. Los anillos de \SiN{} en agua miden $Q=2.6\times10^3$–$1.3\times10^4$ (Castelló-Pedrero 2021; Bryan 2023). El único peine generado en agua es un toroide de sílice a 780 nm (Choi 2022), y el único esquema peine + anillo + agua es numérico (Diakonov 2024).
+\item \textbf{Puerto drop.} Su salida es $s_{\rm drop}=\sqrt{\kappa_{\rm ex2}}A$: el espectro intracavidad multiplicado por una constante, sin el bombeo que interfiere en el through. Por eso es el puerto natural para validar. La ecuación es de Chembo 2016; Wang 2013 usa un modelo lineal de potencia por vuelta, equivalente, que da una prueba para el código: con $\delta_e^2=\delta_d^2=1.49\times10^{-4}$ y $\delta_p^2=1.57\times10^{-3}$ salen $T_{\rm thru}=0.70$ y $T_{\rm drop}=0.028$.
+\end{itemize}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{0.2\linewidth}p{0.2\linewidth}p{0.1\linewidth}p{0.13\linewidth}p{0.13\linewidth}p{0.12\linewidth}}
+\toprule
+Régimen & Plataforma & $Q$ & Bomba & Ancho & Eficiencia\\\midrule
+DKS de octava (CW) & \SiN{} 740–800 nm, 1 THz & $10^6$ & 40–450 mW & $>1$ octava & 1–5\,\%\\
+Pulso oscuro / platicón & \SiN{} 530–730 nm & $8\times10^5$–$10^7$ & 20 mW–1 W & 35–90 nm & 20–41\,\% (chip)\\
+SC resonante (pulsado) & \SiN{} 770 nm, 28 GHz & $1.8\times10^6$ & 0.6–6 W pico & 64 THz & 2.8–8\,\%\\
+Peine en agua (único) & toroide SiO$_2$, 780 nm & $5\times10^7$ & 20 mW & pocas líneas & —\\
+Sensor \SiN{} en agua & 220–300 nm, 1550 nm & $\sim10^4$ & — & lineal & —\\
+\textbf{Anillo del proyecto} & 400 nm, agua, add-drop & $\sim10^4$ & $P_{\rm th}\sim10^2$ W & — & —\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Artículos: fichas leídas}
+\textbf{Todos leídos.} Las fichas están en \nolinkurl{lecturas/2026-11-19/03-teoria-microanillos/} (Herr–Tikan 2026, Herr 2014, Kippenberg 2004 y 2018, Brasch 2016, Coen 2013 ×2, Pfeiffer 2017, Hansson 2016, Chembo 2016 y Moille 2019) y en \nolinkurl{lecturas/2026-11-19/04-anillos-normal-agua/} (Moille 2025, Xue 2015, Obrzud 2017, Kim 2017 y 2019, Lihachev 2022, Diakonov 2024, Castelló-Pedrero 2021, Wang 2013, Choi 2022 y Anderson 2021). El \texttt{\_resumen-grupo.md} del grupo 03 trae la \emph{LLE add-drop recomendada}, con cada factor verificado y citado.
+
+%=====================================================================
+\section{Herramientas: qué hace Lumerical y qué va en Python}
+\begin{clave}
+\textbf{Regla de oro.} Lumerical \emph{genera los parámetros} ($n_{\rm eff}(\lambda)$, $\beta_n$, $A_{\rm eff}$, $D_{\rm int}(\mu)$, $\kappa$, $Q$) y sirve de \emph{banco de calibración}. La \emph{dinámica no lineal} se integra en Python, con la GNLSE (RK4IP) para la guía y la LLE add-drop o el mapa de Ikeda para el anillo. Ninguna versión de Lumerical, ni la v202 local ni la v261 del cluster, trae un solver de la LLE ni simula peines.
+\end{clave}
+
+\begin{center}\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{p{0.2\linewidth}p{0.4\linewidth}p{0.3\linewidth}}
+\toprule
+Herramienta & Qué da & Uso en el proyecto\\\midrule
+MODE FDE (v202) & $n_{\rm eff}$, $n_g$, $D$, $A_{\rm eff}$ (definición de Agrawal); \texttt{frequencysweep} con \emph{track selected mode}; FDE con radio de curvatura & \textbf{paso02–04}: dispersión, $\gamma$, $\Gamma_{\rm agua}$, $D_{\rm int}$\\
+FDTD / varFDTD $\chi^{(3)}$ & Modelos ``Chi3 Raman Kerr'', ``Kerr nonlinear'', ``Chi3/Chi2''. Solo para demostraciones: Ansys infla $\chi^{(3)}$ y no corren en GPU & Calibrar la conversión $n_2\leftrightarrow\chi^{(3)}$ en una guía corta\\
+INTERCONNECT FIBER & GNLSE (split-step) con $n_2$, $A_{\rm eff}$, Raman & Contraste de la GNLSE propia\\
+INTERCONNECT NLSE\_WGD & GNLSE de guía con TPA y portadores; solo hasta $\beta_3$ & Solo en la v261 (cluster)\\
+NL\_RING & Anillo add-drop de un solo modo (0-D), térmico + TPA; Kerr desde 2026 R1.3 & Biestabilidad (opcional), no peines\\
+RK4IP propia (\texttt{seccion\_v1}) & GNLSE con $\beta_2\dots\beta_4$, self-steepening; 6/6 pruebas & Motor del SC\\
+LLE propia (numpy, por escribir) & LLE add-drop con $D_{\rm int}$ tabulado, $\kappa_{\rm ex2}$, térmica; Ikeda si la finesse es baja & Motor del anillo\\
+gnlse-python, pyLLE, Luna.jl & Validadores externos & Contraste\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Ejemplos oficiales de Ansys que conviene abrir}: \emph{Soliton in an SOI waveguide}, que mete la GVD del FDE en un varFDTD 1D como material ``Sampled data''; \emph{Supercontinuum generation in photonic crystal fiber} (2024), con el flujo MODE $\to$ INTERCONNECT NLSE y $\gamma$ calculado a mano; \emph{Dispersion analysis of SOI waveguide}, que usa el ajuste Multi-Coefficient y el \emph{detailed dispersion calculation} para evitar picos espurios en $D$; \emph{SFWM microring} (reparto FDTD/FDE/INTERCONNECT); y \emph{Four wave mixing (varFDTD)}.
+
+\ojo{la conversión $n_2\leftrightarrow\chi^{(3)}$ de Lumerical no está fijada. Si usa $n_2=\chi^{(3)}Z_0/(2n_0^2)$ frente a la de Boyd, $n_2=3\chi^{(3)}/(4n_0^2\epsilon_0c)$, hay un factor 3/2 de diferencia. Hay que medirlo con la fase no lineal frente a la potencia en una guía corta antes de confiar en cualquier varFDTD no lineal.}
+
+\textbf{Artículos de las herramientas} (todos leídos; ver sus fichas): Hult 2007 (RK4IP, ecs.~12a–f; usa \emph{paso fijo, sin control de error}; para paso adaptativo, Sinkin 2003 o \texttt{SCGBookCode}, que usa \texttt{ode45} con RelTol $=10^{-5}$); Moille 2019 (pyLLE; ojo con las erratas de signo de sus ecs.~4–5); Lægsgaard 2007 (no poner $A_{\rm eff}(\omega)$ directamente en $\gamma$: usar la M-GNLSE con $A_{\rm eff}^{1/4}(\omega)$, ecs.~33–34, que conserva fotones); Hansson \& Wabnitz 2016 (LLE frente a Ikeda: en dispersión normal la inestabilidad de doble período, que solo captura Ikeda, suele tener el menor umbral); Chembo 2016 (LLE add-drop, ec.~6 del umbral).
+
+%=====================================================================
+\section{Primeros cálculos: fórmulas y números}
+\subsection{Del modo a los parámetros no lineales}
+Del barrido FDE $n_{\rm eff}(\lambda)$:
+$$\beta(\omega)=n_{\rm eff}\frac{\omega}{c},\qquad \beta_1=\frac{n_g}{c},\qquad \beta_2=\frac{\lambda^3}{2\pi c^2}\frac{d^2n_{\rm eff}}{d\lambda^2},\qquad D=-\frac{\lambda}{c}\frac{d^2n_{\rm eff}}{d\lambda^2}=-\frac{2\pi c}{\lambda^2}\beta_2$$
+A 1550 nm, 1 ps$^2$/km $\approx-0.78$ ps/(nm·km). Hay que usar el $\beta(\omega)$ completo en la GNLSE y reportar aparte $\beta_2\dots\beta_6$ y las longitudes de onda de dispersión cero, solo para comparar con la literatura.
+
+$$A_{\rm eff}=\frac{\left(\int|\E|^2dA\right)^2}{\int|\E|^4dA},\qquad \gamma=\frac{2\pi\,n_{2,\rm eff}}{\lambda A_{\rm eff}},\qquad n_{2,\rm eff}=\sum_i n_{2,i}\frac{\int_i|\E|^4dA}{\int|\E|^4dA}$$
+La definición vectorial de Afshar–Monro (Ec.~39, \textbf{verificada}) incluye $E_z$ y normaliza con el flujo de Poynting:
+$$\gamma=k_0\Big(\frac{\epsilon_0}{\mu_0}\Big)\frac{\int n^2n_2\left(2|\mathbf e|^4+|\mathbf e\cdot\mathbf e|^2\right)dA}{3\left|\int(\mathbf e\times\mathbf h^*)\cdot\hat z\,dA\right|^2}.$$
+La diferencia de hasta $\sim2\times$ frente a la definición escalar solo aparece en nanohilos de Si de $\sim0.19$\um, no en SiN de 400 nm. Conviene reportar ambas. (En la versión arXiv, la Ec.~42 omite un factor 1/3.)
+
+\subsection{Guía recta: escalas del pulso y GNLSE}
+Pulso sech$^2$: $T_0=T_{\rm FWHM}/1.763$ y $E=2P_0T_0$. Las escalas son
+$$L_D=\frac{T_0^2}{|\beta_2|},\qquad L_{NL}=\frac{1}{\gamma P_0},\qquad N^2=\frac{L_D}{L_{NL}},\qquad z_{\rm WB}\approx\frac{L_D}{\sqrt{4e^{-3/2}N^2-1}}\ \ \text{(normal)},\qquad L_{\rm eff}=\frac{1-e^{-\alpha L}}{\alpha}$$
+$z_{\rm WB}$ es la distancia de rompimiento de onda, \textbf{verificada} en Brès 2023, ec.~(13), para un pulso \emph{gaussiano} con $T_0$ la semianchura a $1/e$ de la intensidad. En la tabla se aplica al $T_0$ de un sech$^2$, así que los $z_{\rm WB}$ son una estimación de orden de magnitud. A partir de ahí el espectro deja de ensancharse. Para la GNLSE se usa la convención de Agrawal, con $T=t-\beta_1z$:
+$$\frac{\partial A}{\partial z}=-\frac{\alpha}{2}A+\sum_{k\geq2}\frac{i^{k+1}\beta_k}{k!}\frac{\partial^kA}{\partial T^k}+i\gamma\Big(1+i\tau_{\rm sh}\frac{\partial}{\partial T}\Big)\Big[A\int R(T')|A(T-T')|^2dT'\Big],\quad R=(1-f_R)\delta+f_Rh_R$$
+Es la NLSE de la sección~18 del resumen del examen, más dispersión de orden superior, choque y Raman. En SiN: $f_R=0$, sin TPA.
+
+\textbf{Números} (\texttt{primeros\_numeros.py}). Supuestos: $n_2=2.4\times10^{-19}$, $A_{\rm eff}=1$\,$\mu$m$^2$, de donde $\gamma=0.973$ W$^{-1}$m$^{-1}$; sech$^2$ de 100 fs ($T_0=56.7$ fs) a 1550 nm. \emph{$\beta_2$ es la banda estimada por la literatura, no el resultado del FDE.}
+\begin{center}\small
+\begin{tabular}{rrrrrrr}
+\toprule
+$\beta_2$ [ps$^2$/km] & $E$ [pJ] & $P_0$ [W] & $L_D$ [mm] & $L_{NL}$ [mm] & $N$ & $z_{\rm WB}$ [mm]\\\midrule
+200 & 30 & 264 & 16.1 & 3.89 & 2.03 & 9.8\\
+200 & 100 & 881 & 16.1 & 1.17 & 3.71 & 4.8\\
+200 & 300 & 2644 & 16.1 & 0.39 & 6.43 & 2.7\\
+500 & 30 & 264 & 6.44 & 3.89 & 1.29 & 9.3\\
+500 & 100 & 881 & 6.44 & 1.17 & 2.35 & 3.3\\
+500 & 300 & 2644 & 6.44 & 0.39 & 4.07 & 1.7\\
+800 & 30 & 264 & 4.02 & 3.89 & 1.02 & — (no rompe)\\
+800 & 100 & 881 & 4.02 & 1.17 & 1.86 & 2.8\\
+800 & 300 & 2644 & 4.02 & 0.39 & 3.22 & 1.4\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.98\linewidth]{gnlse_ilustrativa_normal.png}
+\caption{GNLSE ilustrativa (RK4IP de \texttt{seccion\_v1}) con $\beta_2=+500$ ps$^2$/km, $\beta_3=0$, $\gamma=0.97$ W$^{-1}$m$^{-1}$, 0.5 dB/cm y 2 cm de guía; bomba sech$^2$ de 100 fs a 1550 nm. Ancho a $-30$ dB: 182 nm (30 pJ), 269 nm (100 pJ) y 415 nm (300 pJ, 1359–1774 nm). A la derecha se ve el rompimiento de onda: el espectro deja de crecer pasados $z_{\rm WB}\approx1.7$ mm.}
+\end{figure}
+
+\begin{idea}
+\begin{itemize}[nosep]
+\item Con pJ a cientos de pJ, la guía normal da un SC \emph{plano y coherente de varios cientos de nm, menos de una octava}. Esto coincide con la literatura: para la octava habría que subir $\gamma$ (TeO$_2$, nitruro rico en Si), bajar $|\beta_2|$ o subir a kW.
+\item El ensanchamiento se satura en pocos mm ($z_{\rm WB}$), así que \textbf{1–2 cm de guía bastan} y la pérdida pesa poco con óxido. Con agua (5–15 dB/cm), $L_{\rm eff}$ baja a $\sim3$–9 mm.
+\item Lo que falta en esta figura y cambiará el resultado: el $\beta(\omega)$ real con $\beta_3$, que rompe la simetría; la dispersión de $A_{\rm eff}$; y la pérdida del agua dependiente de $\omega$, que crece mucho por encima de 1.4\um.
+\end{itemize}
+\end{idea}
+
+\subsection{Anillo: dispersión integrada, umbral y LLE}
+$$\text{FSR}=\frac{c}{n_gL},\ \ D_1=2\pi\,\text{FSR},\ \ \kappa=\frac{\omega_0}{Q_L},\ \ \mathcal F=\frac{\text{FSR}}{\kappa/2\pi},\ \ \tau_{\rm ph}=\frac{Q_L}{\omega_0},\ \ D_2=-\frac{c}{n_g}D_1^2\beta_2,\ \ D_{\rm int}(\mu)=\omega_\mu-\omega_0-D_1\mu$$
+$D_{\rm int}$ debe salir de la sección \emph{curva}, resolviendo $m=n_{\rm eff}(\omega)\omega R/c$ para cada modo, no de un Taylor de la recta. Umbral paramétrico (inicio de la MI), \textbf{verificado} en Herr 2014 (SI), Chembo 2016 (Ec.~6) y Kippenberg 2004 reducido en la desintonía óptima, con $\eta=\kappa_{\rm ex1}/\kappa$ y $V_{\rm eff}=A_{\rm eff}L$:
+$$P_{\rm th}=\frac{\kappa^2n^2V_{\rm eff}}{8\eta\,\omega_0c\,n_2}=\frac{\pi n^2V_{\rm eff}}{4\eta\lambda n_2Q_L^2}\qquad(\text{se usa }n\to n_g\text{ como orden de magnitud})$$
+El OPO \emph{estable} pide $\approx1.54\,P_{\rm th}$ (Herr–Tikan 2026, citando a Matsko 2005). Esa es la ``discrepancia de 1.5'' de las notas: la fórmula con el 1.54 no está en el PRL de 2004.
+LLE add-drop dimensional, con $|A|^2$ igual al número de fotones intracavidad y $s_{\rm in}=\sqrt{P_{\rm in}/\hbar\omega_0}$ (\textbf{verificada}: Herr–Tikan 2026, Ec.~50; Kippenberg 2018, Ec.~2; drop de Chembo 2016):
+$$\frac{\partial A}{\partial t}=-\Big[\frac{\kappa_0+\kappa_{\rm ex1}+\kappa_{\rm ex2}}{2}+i\delta\omega\Big]A+i\frac{D_2}{2}\frac{\partial^2A}{\partial\phi^2}+ig_0|A|^2A+\sqrt{\kappa_{\rm ex1}}\,s_{\rm in},\qquad g_0=\frac{\hbar\omega_0^2c\,n_2}{n_0^2V_{\rm eff}}$$
+Salidas: $s_{\rm thr}=s_{\rm in}-\sqrt{\kappa_{\rm ex1}}A$ y $s_{\rm drop}=\sqrt{\kappa_{\rm ex2}}A$. Con dispersión de orden superior, $D_2$ se reemplaza por el $D_{\rm int}(\mu)$ completo en el espacio de Fourier. Forma normalizada: $\tau=\kappa t/2$, $\Psi=\sqrt{2g_0/\kappa}A$, $\zeta_0=2\delta\omega/\kappa$, $f^2=8\eta g_0P_{\rm in}/(\kappa^2\hbar\omega_0)$ (factor 8 verificado). \ojo{el solitón $\sqrt{2\zeta_0}\,\mathrm{sech}(\sqrt{\zeta_0/d_2}\,\phi)$ y $\zeta_{\max}=\pi^2f^2/8$ valen con $d_2=D_2/\kappa$ (Herr 2014); con $d_2=2D_2/\kappa$ (Herr–Tikan) el argumento es $\sqrt{2\zeta_0/d_2}\,\phi$. Hay que fijar una sola convención en el código.} Con finesse $\sim12$ (el anillo en agua), la pérdida por vuelta ronda 0.5 y la LLE es marginal: \textbf{hay que implementar también el mapa de Ikeda}, con un acoplador para el bus y otro para el drop.
+
+\begin{figure}[h]\centering
+\includegraphics[width=0.62\linewidth]{umbral_vs_Q.png}
+\caption{Umbral paramétrico frente a $Q_L$ con $R=100$\um, $A_{\rm eff}=1$\,$\mu$m$^2$, $n_g=2.1$ y $\gamma=0.97$ W$^{-1}$m$^{-1}$. A $Q_L=10^4$: 117 W en all-pass crítico y 176 W en add-drop simétrico ($\eta=1/3$). A $10^5$: 1.2–1.8 W. A $10^6$: 12–18 mW. El informe previo daba 130 W porque usaba $n=1.8$ en lugar de $n_g=2.1$, y el cociente $(2.1/1.8)^2=1.36$ explica la diferencia. La banda azul es el $Q$ medido en anillos de SiN en agua. Las curvas son el inicio de la MI; el OPO estable pide 1.54 veces más ($\approx180$ y 271 W a $Q_L=10^4$).}
+\end{figure}
+
+\begin{idea}
+\begin{itemize}[nosep]
+\item El anillo sensor en agua ($Q_L\approx10^4$) necesita $\sim10^2$ W para oscilar, algo inalcanzable en CW. Para tener un peine con $\lesssim1$ W hace falta $Q_L\gtrsim10^5$, es decir un anillo con cladding de óxido, como los espectrómetros de la tesis ($Q_{\rm int}\approx3.7\times10^5$).
+\item En el sensor, la deriva Kerr con 1 mW es $\sim0.08$ MHz frente a $\kappa/2\pi\approx19$ GHz: despreciable. El sesgo no lineal real es el \emph{térmico} del agua. Con $dn/dT_{\rm agua}\approx-1\times10^{-4}$ K$^{-1}$ y $+2.5\times10^{-5}$ K$^{-1}$ del SiN, para $\Gamma_{\rm agua}\gtrsim0.2$ el anillo podría ser casi atérmico. Es una hipótesis comprobable con el FDE.
+\end{itemize}
+\end{idea}
+
+%=====================================================================
+\section{Plan de arranque: qué correr y qué leer antes}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{p{0.04\linewidth}p{0.3\linewidth}p{0.22\linewidth}p{0.34\linewidth}}
+\toprule
+\# & Paso (\texttt{seccion\_v1}) & Dónde & Leer antes\\\midrule
+0 & \texttt{paso00}: reproducir $n_{\rm eff}=1.5967$, $n_g=1.9798$ de la guía $800\times400$ & FDE local (Lumerical libre) & KB de Ansys: FDE Mode List, \texttt{frequencysweep}\\
+1 & \texttt{paso01}: Sellmeier del SiN y SiO$_2$; agua de Segelstein (\textbf{hecho}) & Python & Luke 2015 (Sellmeier verificado); Moille 2021\\
+2 & \texttt{paso02}: $\beta_2(W,\lambda)$, $A_{\rm eff}$, $\gamma$, $\Gamma_{\rm agua}$; TE$_0$/TM$_0$; óxido y agua & FDE, 1–2 h & Dispersion analysis of SOI; Afshar–Monro 2009\\
+3 & \texttt{paso03}: espesor de 400 a 900 nm, para ubicar la frontera normal/anómala & FDE & Pfeiffer 2017; Mbonde 2023 (Fig.~1d)\\
+4 & \texttt{paso04}: FDE curvo $\to$ $D_1$, $D_2$, $D_{\rm int}(\mu)$, $\alpha_{\rm bend}$ & FDE & Coen 2013; Brasch 2016\\
+5 & \texttt{paso05}: $\gamma$, $P_{\rm th}$, $L_D$, $L_{NL}$, $N$ con los datos reales & Python & Herr 2014; Chembo 2016; Agrawal §4.2\\
+6 & \texttt{paso06}: GNLSE (SPM + OWB) con el $\beta(\omega)$ real; luego el ensamble de ruido para $|g_{12}|$ & Python (local/cluster) & Rebolledo-Salgado 2022; Brès 2023; Lægsgaard 2007\\
+7 & LLE add-drop y mapa de Ikeda en numpy (por escribir); validar con el umbral de MI, el sech, la prueba lineal de Wang 2013 y pyLLE & Python & \_resumen-grupo del grupo 03; Xue 2015; Hansson 2016\\
+8 & Calibrar $n_2\leftrightarrow\chi^{(3)}$ en varFDTD corto; contrastar con INTERCONNECT FIBER & Lumerical & Ejemplos ``Soliton in SOI'' y ``SC en PCF''\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+{\small\begin{verbatim}
+cd proyecto-final/simulaciones/seccion_v1
+../../../scripts/esperar_lumerical_libre.sh --fde   # solo si Lumerical está libre
+python3 main.py --solo paso00_validacion                  # debe dar VALIDACION OK
+python3 main.py --perfil rapido --desde paso02_dispersion_h400
+python3 main.py --desde paso02_dispersion_h400            # producción, en background
+\end{verbatim}}
+
+\ojo{la regla de prioridad de la tesis sigue vigente. Antes de cualquier corrida de Lumerical se usa la skill \nolinkurl{recursos-simulaciones}, y no se lanza nada si hay una sesión de fotonica-integrada viva.}
+
+%=====================================================================
+\clearpage
+\section{Lecturas: todas completas}
+Los 44 artículos citados en esta guía están leídos y tienen ficha en \nolinkurl{proyecto-final/lecturas/2026-11-19/} (índice en \texttt{INDICE.md}). \textbf{No queda ninguno por descargar.}
+\begin{itemize}[nosep]
+\item 19 se leyeron en la web: editor, PMC o repositorio institucional. (Optica bloquea la lectura automática con un CAPTCHA, incluso en acceso abierto.)
+\item 16 se leyeron vía arXiv.
+\item 9 se leyeron con el PDF que descargó Juanes el 2026-11-19: Dudley 2006, Halir 2012, Heidt 2010, Porcel 2017, Ren 2024, Wang 2026, Ikeda 2008, Luke 2015 y Tian 2026. Están en \nolinkurl{bibliografia/papers/leidos/2026-11-19/}, que git ignora.
+\end{itemize}
+
+\textbf{Flujo para papers nuevos}: dejar los PDF en \nolinkurl{bibliografia/papers/por-leer/}. Se leen, se escribe su ficha en \nolinkurl{proyecto-final/lecturas/<fecha>/} y se mueven a \nolinkurl{bibliografia/papers/leidos/<fecha>/}. La carpeta \texttt{por-leer/} siempre queda vacía.
+
+\textbf{Orden sugerido para leer las fichas} (en \nolinkurl{proyecto-final/lecturas/2026-11-19/}):
+\begin{enumerate}[nosep]
+\item Brès 2023 y Rebolledo-Salgado 2022: SC en dispersión normal.
+\item Mbonde 2023 (Fig.~1d) y Gao 2022: la guía de 400 nm y el $n_2$.
+\item Afshar \& Monro 2009 y Lægsgaard 2007: cómo pasar del FDE a $\gamma(\omega)$.
+\item Hult 2007: el integrador.
+\item El \texttt{\_resumen-grupo.md} del grupo 03: la LLE add-drop verificada.
+\item Xue 2015, Lihachev 2022 y el resumen del grupo 04: dispersión normal y agua.
+\end{enumerate}
+
+%=====================================================================
+\section{Lo que falta y lo que no está verificado}
+\textbf{Vacíos de la literatura}, que son a la vez aportes posibles del proyecto:
+\begin{enumerate}[nosep]
+\item No hay $\beta_2$ publicado para \SiN{} de 400 nm a 1550 nm, ni con óxido ni con agua.
+\item No hay SC en SiN con cladding de agua o líquido.
+\item No hay peine Kerr en \SiN{} de 400 nm a 1550 nm.
+\item Nadie ha analizado el cociente entre el espaciado del peine y el FSR del anillo sensor para refractometría (régimen Vernier).
+\item No hay medición de $n_2(\lambda)$ del \SiN{} entre 800 y 2500 nm en 2021–2026.
+\end{enumerate}
+\textbf{Verificado en las lecturas del 2026-11-19}: $\gamma$ vectorial (Afshar–Monro, Ec.~39); umbral de MI y OPO estable ($\times1.54$); normalización de la LLE (el 8 de $f^2$, $\zeta_{\max}$, el sech según la convención de $d_2$); $\Delta f$ de Coen \& Erkintalo; la constante de $z_{\rm WB}$ (Brès, ec.~13); las constantes del Si de Lin 2007; el Sellmeier de Luke (coincide con el repo); y los pares $(n_0,n_2)$ de Tian 2026. En Lin, $\rho=3\chi_{1122}/\chi_{1111}\approx1.27$ y $g_R=4.3$–76 cm/GW; $k_c=1.35\times10^{-27}$ m$^3$, $\mu\approx7.5$ y $f_R\approx0.043$ \emph{no} aparecen (Lin usa $\varsigma\approx-5.3\times10^{-27}$ m$^3$).
+
+\textbf{Sigue sin verificar}:
+\begin{itemize}[nosep]
+\item el $n_2$ real de la película del proyecto: Gao y Tian dan $\approx2.2$–$2.4\times10^{-19}$ m$^2$/W, pero Porcel infiere $\approx6.7\times10^{-20}$ en LPCVD (factor 3.6);
+\item $z_{\rm WB}$ para pulsos sech$^2$ (la fórmula verificada es para gaussianos), y una fórmula del ancho máximo con OWB (no está en Heidt 2010; buscar en Finot 2008);
+\item la conversión $n_2\leftrightarrow\chi^{(3)}$ de Lumerical (factor 3/2);
+\item el $n_2$ del agua y el factor $2\pi$ del $\tau_R$ de Karpov;
+\item la fuente original de la fórmula del umbral con el 1.54 (posiblemente Kippenberg, Holzwarth \& Diddams, \emph{Science} 332, 555, 2011).
+\end{itemize}
+Los $\beta_2$, $A_{\rm eff}$ y pérdidas de la sección~6 son supuestos de orden de magnitud; los reemplaza el \texttt{paso02}.
+
+\end{document}

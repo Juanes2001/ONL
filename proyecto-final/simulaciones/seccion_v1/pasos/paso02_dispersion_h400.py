@@ -34,7 +34,8 @@ CONFIG = {
     "CLADDINGS": ["sio2", "analito"],
     # 25 puntos cada 50 nm; incluye 1.55 exacto (punto 11).
     "LAMBDA_UM": [round(1.0 + 0.05 * k, 3) for k in range(25)],
-    "N_ANALITO_SENS": [1.33, 1.35, 1.37],
+    # 5 puntos (plan de acción 2026-11-19): ∂n_eff/∂n_analito y su curvatura con confianza.
+    "N_ANALITO_SENS": [1.33, 1.34, 1.35, 1.36, 1.37],
     # Modos de prueba: en guías anchas el TM0 queda por debajo de varios TE.
     "N_MODOS": 16,
     # Dominio: 3 µm de margen. A 2.2 µm la cola evanescente del TM0 en SiN de

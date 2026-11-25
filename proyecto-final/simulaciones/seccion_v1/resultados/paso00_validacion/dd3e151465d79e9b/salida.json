@@ -1,0 +1,60 @@
+{
+  "_meta": {
+    "paso": "paso00_validacion",
+    "generado": "2026-11-19T18:59:14-05:00",
+    "perfil": "completo"
+  },
+  "config": {
+    "W_UM": 0.8,
+    "H_UM": 0.4,
+    "DLAM_NM": 5.0,
+    "TESIS": {
+      "N_MODOS": 8,
+      "Y_MARGEN_UM": 2.6,
+      "Z_ABAJO_UM": 2.0,
+      "Z_ARRIBA_UM": 2.0,
+      "MALLA_Y": 80,
+      "MALLA_Z": 60,
+      "MALLA_FINA_NM": 10.0,
+      "MALLA_FINA_PAD_UM": 0.3,
+      "MATERIALES_DISPERSIVOS": false,
+      "OCULTAR_GUI": true
+    },
+    "PROD": {
+      "N_MODOS": 8,
+      "Y_MARGEN_UM": 3.0,
+      "Z_ABAJO_UM": 3.0,
+      "Z_ARRIBA_UM": 3.0,
+      "MALLA_Y": 120,
+      "MALLA_Z": 100,
+      "MALLA_FINA_NM": 10.0,
+      "MALLA_FINA_PAD_UM": 0.3,
+      "MATERIALES_DISPERSIVOS": false,
+      "OCULTAR_GUI": true
+    },
+    "PERFIL": "completo"
+  },
+  "resultados": {
+    "valido": true,
+    "montaje_tesis": {
+      "neff": 1.5967246786571634,
+      "ng": 1.9797758772106802
+    },
+    "produccion": {
+      "neff": 1.5967288465452076,
+      "ng": 1.9797462799942254
+    },
+    "ref_tesis": {
+      "neff": 1.5967283730674795,
+      "ng": 1.9797844874851565
+    },
+    "error_rel": {
+      "neff": -2.3137375012730614e-06,
+      "ng": -4.349096849037509e-06
+    },
+    "dif_rel_produccion": {
+      "neff": 2.6102734553797865e-06,
+      "ng": -1.4949781334082409e-05
+    }
+  }
+}

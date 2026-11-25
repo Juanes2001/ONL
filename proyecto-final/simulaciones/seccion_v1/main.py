@@ -49,24 +49,32 @@ ORDEN = [
     "paso00_validacion",
     "paso01_materiales",
     "paso02_dispersion_h400",
+    "paso02b_dispersion_vs_analito",
     "paso03_espesor_referencia",
     "paso04_curvatura",
     "paso05_cifras_no_lineales",
     "paso06_gnlse",
+    "paso07_sc_vs_analito",
+    "paso08_mapa_diseno_B",
+    "paso09_arquitectura_A",
 ]
 
 DESCRIPCION = {
     "paso00_validacion": "FDE · reproduce la guia 800x400 de la tesis (n_eff, n_g)",
     "paso01_materiales": "Python · Sellmeier SiN/SiO2 + agua; controles de material",
     "paso02_dispersion_h400": "FDE · H=400: W x lambda x cladding x TE/TM -> beta2, gamma, Gamma, S_bulk",
+    "paso02b_dispersion_vs_analito": "FDE · W finalistas x n_analito 1.33-1.37 x lambda -> beta(w; n), dbeta2/dn",
     "paso03_espesor_referencia": "FDE · H=400..900 (referencia): frontera normal/anomala",
     "paso04_curvatura": "FDE curvado · alpha_bend, beta2(R), D1, D2 del anillo",
     "paso05_cifras_no_lineales": "Python · Q, P_th del anillo, L_D/L_NL/N, S/FWHM",
     "paso06_gnlse": "Python · GNLSE (RK4IP): primer espectro de supercontinuo",
+    "paso07_sc_vs_analito": "Python · arquitectura B: SC con el analito como cladding (beta(w;n), alpha(w;n))",
+    "paso08_mapa_diseno_B": "Python · mapa (L, E) de la arquitectura B + robustez a ±5 % de energia",
+    "paso09_arquitectura_A": "Python · arquitectura A: SC en SiO2 -> anillo add-drop en agua (S(lambda), lectura en flanco)",
 }
 
 # Pasos que abren una sesion de Lumerical (los demas son Python puro).
-USA_LUMERICAL = {"paso00_validacion", "paso02_dispersion_h400",
+USA_LUMERICAL = {"paso00_validacion", "paso02_dispersion_h400", "paso02b_dispersion_vs_analito",
                  "paso03_espesor_referencia", "paso04_curvatura"}
 
 

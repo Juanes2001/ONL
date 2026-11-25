@@ -1,0 +1,463 @@
+\documentclass[10pt]{article}
+% Explicación paso a paso de las simulaciones de las semanas 1 y 2 del plan de acción
+% (supercontinuo en SiN frente al índice del analito). 2026-11-23.
+% Compilar:  ../../talleres/taller-02-dispersion-polarizacion/tectonic explicacion-simulaciones-semanas-1-2.tex
+% Esquemas: codigo/esquemas.py (Python de Windows); resultados: ../simulaciones/seccion_v1/figuras/
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[letterpaper,margin=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\graphicspath{{figuras/}{../simulaciones/seccion_v1/figuras/}}
+\captionsetup{font=small,labelfont=bf}
+
+\definecolor{tema}{RGB}{20,60,120}
+\definecolor{caja}{RGB}{235,241,250}
+\definecolor{idea}{RGB}{245,245,235}
+\definecolor{alerta}{RGB}{170,30,30}
+\titleformat{\section}{\Large\bfseries\color{tema}}{\thesection.}{0.5em}{}[\vspace{-0.4ex}\color{tema}\rule{\linewidth}{0.8pt}]
+\titleformat{\subsection}{\large\bfseries\color{tema}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{tema}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{3ex}{1.5ex}
+\titlespacing*{\subsection}{0pt}{2.2ex}{0.8ex}
+\setlist{itemsep=0.3ex,topsep=0.6ex,leftmargin=1.5em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8ex}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small ONL 2026-II — Proyecto final — Simulaciones, semanas 1 y 2}
+\rhead{\small p.~\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\setlength{\tabcolsep}{4pt}
+
+\newcommand{\SiN}{Si$_3$N$_4$}
+\newcommand{\um}{\,\textmu m}
+\newcommand{\neff}{n_{\mathrm{eff}}}
+\newcommand{\ngr}{n_{g}}
+\newcommand{\Aeff}{A_{\mathrm{eff}}}
+\newcommand{\ojo}[1]{{\color{alerta}\textbf{Ojo:} #1}}
+\newcommand{\cod}[1]{\texttt{\small #1}}
+\newtcolorbox{clave}[1][]{enhanced,breakable,colback=caja,colframe=tema,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,#1}
+\newtcolorbox{idea}[1][Lo que hay que llevarse]{enhanced,breakable,colback=idea,colframe=black!25,boxrule=0.4pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,title={#1},coltitle=black,colbacktitle=black!8,fonttitle=\bfseries\small}
+\newtcolorbox{correccion}[1][Corrección]{enhanced,breakable,colback=red!4,colframe=alerta,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,title={#1},fonttitle=\bfseries\small}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{tema} Supercontinuo en SiN como sensor de índice}\\[0.6ex]
+{\large Explicación paso a paso de las simulaciones de las semanas 1 y 2: teoría, código y resultados}\\[1ex]
+{\small Óptica No Lineal 2026-II — Proyecto final — estudio \cod{proyecto-final/simulaciones/seccion\_v1/} — 2026-11-23}
+\end{center}
+
+\begin{clave}
+\textbf{Qué es este documento.} Explica, en el orden en que se hicieron, todas las simulaciones del plan de acción (\cod{proyecto-final/plan-accion-sc-sensado.md}) hasta hoy: qué pregunta responde cada paso, la física que hay detrás (con las fórmulas que usa el código), qué hace el código a grandes rasgos y qué salió. Al final hay una tabla de los archivos y el estado frente al plan semanal.
+
+\textbf{La pregunta del proyecto.} ¿Cambia de forma medible y robusta el espectro de salida de un supercontinuo (SC) generado en una guía de \SiN{} cuando cambia el índice del analito líquido ($n = 1.33\to1.37$, sensado de volumen)?
+
+\textbf{Respuesta corta hasta hoy.} Sí. En la guía TE$_0$ de $W = 1.5$\um{} con el analito como cladding, el ancho del SC a $-20$~dB cambia $\approx -485$~nm/RIU. Un canal solo no es robusto (un $\pm5\%$ de energía del láser imita $\Delta n\approx0.03$), pero con un canal de referencia de agua pura el error pasa a ser de escala, de $\approx0.5\%$. La arquitectura alternativa (SC fijo filtrado por el anillo sensor) ilumina $\sim$60 resonancias con $S = 148$–$245$~nm/RIU y es inmune a la energía por construcción.
+\end{clave}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+\newpage
+
+%=====================================================================
+\section{El plan de cuatro semanas y dónde vamos}
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Semana & Tareas del plan & Estado (23/11) \\
+\midrule
+1 & Validar FDE; dispersión completa de la sección H = 400 nm en agua y óxido; $\beta(\omega)$ frente a $n$; GNLSE con $\beta(\omega)$ completo validada contra la literatura; primer SC frente a $n$ & \textbf{hecho} (paso00, 01, 02, 02b, GNLSE v2, paso07) \\
+2 & Mapa de diseño de la arquitectura B (W, energía, longitud); robustez a la energía del láser; elegir punto de operación; variante de dos tramos & \textbf{casi hecho} (paso08); falta la variante de dos tramos \\
+3 & Arquitectura A (anillo sobre el SC); robustez a fabricación, a $n_2$ y a temperatura; comparar A y B con un LOD común; coherencia $|g_{12}|$ & \textbf{A adelantada} (paso09); resto pendiente \\
+4 & Figuras finales e informe & pendiente \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{flujo_simulacion}
+\caption{Cadena de simulación. Lumerical (FDE) se usa solo para obtener las propiedades del modo; todo lo demás es Python. Cada paso deja un contrato \cod{salida.json} que lee el siguiente.}
+\label{fig:flujo}
+\end{figure}
+
+%=====================================================================
+\section{La física de base}
+
+\subsection{Por qué dispersión normal y qué ensancha el espectro}
+
+La envolvente lenta $A(z,T)$ del pulso en la guía obedece la ecuación no lineal de Schrödinger generalizada (GNLSE; Agrawal, \emph{Nonlinear Fiber Optics}, cap.~2; Dudley, Genty y Coen, RMP 78, 1135 (2006), ec.~2):
+\begin{equation}
+\frac{\partial A}{\partial z} = -\frac{\alpha(\omega)}{2}A
+ + i\,\mathcal F^{-1}\!\big[D(\omega)\tilde A\big]
+ + i\gamma\Big(1 + i\tau_{sh}\frac{\partial}{\partial T}\Big)\Big[A\big((1-f_R)|A|^2 + f_R\,h_R\ast|A|^2\big)\Big],
+\label{eq:gnlse}
+\end{equation}
+con $D(\omega) = \beta(\omega) - \beta_0 - \beta_1\omega = \sum_{k\ge2}\beta_k\omega^k/k!$ la dispersión (aquí $\omega$ se mide desde $\omega_0$) y $\gamma = 2\pi n_2/(\lambda\Aeff)$ el coeficiente no lineal. En \SiN{} se toma $f_R = 0$ (el Raman es débil frente a la sílice).
+
+Dos longitudes caracterizan el problema (pulso sech$^2$, $T_0 = T_\mathrm{FWHM}/1.763$):
+\begin{equation}
+L_D = \frac{T_0^2}{|\beta_2|},\qquad L_{NL} = \frac{1}{\gamma P_0},\qquad N^2 = \frac{L_D}{L_{NL}},\qquad P_0 \simeq 0.881\,\frac{E}{T_\mathrm{FWHM}}.
+\end{equation}
+Para el punto de operación (TE$_0$, $W=1.5$\um, agua, $\beta_2 = +477$~ps$^2$/km, $\gamma = 1.14$~W$^{-1}$m$^{-1}$, 100~fs, 1~nJ): $P_0\approx8.8$~kW, $L_{NL}\approx0.10$~mm, $L_D\approx6.7$~mm, $N\approx8$.
+
+\textbf{Automodulación de fase (SPM).} Sin dispersión, la ec.~\eqref{eq:gnlse} da $A(z,T) = A(0,T)\,e^{i\phi_{NL}}$ con $\phi_{NL} = \gamma|A(0,T)|^2 z$. La frecuencia instantánea es
+\begin{equation}
+\delta\omega(T) = -\frac{\partial\phi_{NL}}{\partial T} = -\gamma z\frac{\partial|A|^2}{\partial T}:
+\end{equation}
+el frente del pulso se corre al rojo y la cola al azul (Fig.~\ref{fig:spm}). El espectro se ensancha en proporción a $\phi_{max} = \gamma P_0 z = z/L_{NL}$ (unos 50~rad a 5~mm sin dispersión).
+
+\textbf{Rompimiento de onda óptica (OWB).} Con $\beta_2>0$ (normal), las frecuencias rojas del frente viajan más rápido y las azules de la cola más lento: el chirp se vuelve casi lineal y el pulso se ensancha en el tiempo. Cerca de $z_{WB}\sim L_D/N\approx1$~mm las colas alcanzan al cuerpo del pulso, se mezclan frecuencias nuevas en los bordes (mezcla de cuatro ondas) y el espectro queda plano y sin la estructura fina de SPM. Después el pulso es tan ancho que $\phi_{NL}$ casi deja de crecer: el SC \emph{satura}. Ese es el SC ``ANDi'' (all-normal dispersion): plano, coherente, sin solitones ni fisión. Por eso se buscó dispersión normal pequeña y plana, y por eso los mapas de la semana 2 dejan de cambiar después de $z\approx3$~mm.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{spm_chirp}
+\caption{SPM pura de un pulso sech$^2$ de 100~fs (ilustrativo, calculado analíticamente en \cod{codigo/esquemas.py}). Izquierda: intensidad. Centro: chirp $\delta\omega = -\partial\phi_{NL}/\partial T$. Derecha: espectro; el número de picos crece con $\phi_{max}$. En la guía real la dispersión normal suaviza esta estructura (OWB).}
+\label{fig:spm}
+\end{figure}
+
+\subsection{Cómo entra el índice del analito}
+
+Si el analito es el cladding de la guía donde nace el SC, $n$ cambia el modo y con él tres cosas de la ec.~\eqref{eq:gnlse}:
+\begin{enumerate}
+\item $\beta(\omega)$: más índice afuera reduce el contraste; en esta guía $\beta_2$ \emph{sube} con $n$ (más normal), y $L_D$ baja.
+\item $\gamma$: el modo se expande hacia el cladding, sube $\Aeff$ y baja $\gamma$; $L_{NL}$ sube.
+\item $\alpha(\omega) = \alpha_0 + \Gamma_{abs}(\omega)\,\alpha_\mathrm{agua}(\omega)$, con $\Gamma_{abs} = \ngr\,q_{clad}$ la fracción de potencia en el cladding corregida por velocidad de grupo y $\alpha_\mathrm{agua}$ la absorción del agua (pico en 1450~nm y crecimiento fuerte por encima de 1800~nm).
+\end{enumerate}
+Las tres empujan en la misma dirección: \textbf{al subir $n$ el SC se angosta}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{arquitecturas}
+\caption{Las dos arquitecturas estudiadas. A: el SC nace en una guía con óxido (independiente del analito) y lo filtra el anillo add-drop sensor de la tesis. B: el analito cubre la guía donde nace el SC y cambia su forma.}
+\label{fig:arq}
+\end{figure}
+
+%=====================================================================
+\section{Semana 1: propiedades del modo y primer SC frente al analito}
+
+\subsection{paso00 — validar el solver de modos (Lumerical FDE)}
+
+\textbf{Teoría.} El FDE (\emph{finite-difference eigenmode}) discretiza la sección transversal y resuelve el problema de autovalores de las ecuaciones de Maxwell para un campo $\mathbf E(x,y)\,e^{i(\beta z-\omega t)}$; el autovalor es $\neff = \beta c/\omega$. El índice de grupo sale de la derivada $\ngr = \neff - \lambda\,\partial\neff/\partial\lambda$.
+
+\textbf{Qué hace.} Reproduce la guía de referencia de la tesis (800$\times$400~nm) y compara con los valores ya validados allí, con tolerancias de 0.1~\% en $\neff$ y 0.3~\% en $\ngr$; luego repite con la malla de producción.
+
+\textbf{Resultado.} $\neff = 1.596725$ (ref.\ 1.596728) y $\ngr = 1.979776$ (ref.\ 1.979784); la malla de producción difiere $\pm0.001\%$. \textbf{VALIDACION OK} en 38~s.
+
+\subsection{paso01 — materiales}
+
+Sellmeier del \SiN{} (Luke 2015) y del SiO$_2$ (Malitson 1965), anclados a 1.99 y 1.4469 en 1550~nm; el agua (Segelstein) anclada a 1.33, con su dispersión y su absorción. El ``analito'' $n = 1.34$–$1.37$ es el agua desplazada en índice (supuesto abierto: la dispersión de un analito real puede diferir). Verificaciones: $D_\mathrm{mat}$ del SiO$_2$ = 21.9~ps/(nm$\cdot$km) y absorción del agua = 47.05~dB/cm en 1550~nm, ambos como en la literatura.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{paso01_materiales/absorcion_agua}
+\caption{Absorción del agua usada en $\alpha(\omega)$. El pico de 1450~nm y la subida por encima de 1800~nm son los que recortan el SC cuando el modo tiene campo en el agua.}
+\end{figure}
+
+\subsection{paso02 — dispersión completa de la sección (Hito 1)}
+
+\textbf{Teoría.} Con $\neff(\lambda)$ en 25 longitudes de onda (1.0–2.2\um) se construye $\beta(\omega) = \neff\,\omega/c$ y se deriva:
+\begin{equation}
+\beta_1 = \frac{\ngr}{c},\qquad \beta_2 = \frac{\partial^2\beta}{\partial\omega^2},\qquad D = -\frac{2\pi c}{\lambda^2}\beta_2\;\Rightarrow\;\beta_2\,[\mathrm{ps^2/km}]\approx -1.275\,D\,[\mathrm{ps/(nm\,km)}]\ \text{en 1550 nm}.
+\end{equation}
+$D<0$ (o $\beta_2>0$) es dispersión normal. El solver también da $\Aeff$, $\gamma$ y la fracción de potencia $q_{clad}$; con ellas, la sensibilidad de volumen de un resonador es $S_\mathrm{bulk} = \lambda\,(\partial\neff/\partial n)/\ngr$.
+
+\textbf{Qué hace.} 8 anchos $\times$ 25 $\lambda$ $\times$ \{SiO$_2$, analito\} $\times$ \{TE$_0$, TM$_0$\}, más $n = 1.33$–$1.37$ en 1550~nm: 440 solves, 70~min.
+
+\begin{table}[H]
+\centering\small
+\caption{Hito 1: propiedades en 1550~nm (H = 400~nm). $\Gamma_{abs}$: fracción efectiva en el cladding.}
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+modo & $W$ (\textmu m) & cladding & $D$ (ps/nm/km) & $\beta_2$ (ps$^2$/km) & $\gamma$ (W$^{-1}$m$^{-1}$) & $\Aeff$ (\textmu m$^2$) & $\Gamma_{abs}$ & $S_\mathrm{bulk}$ (nm/RIU) \\
+\midrule
+TE$_0$ & 1.0 & agua & $-700$ & $+893$ & 1.40 & 0.70 & 0.187 & 140 \\
+TE$_0$ & \textbf{1.5} & \textbf{agua} & $\mathbf{-374}$ & $\mathbf{+477}$ & \textbf{1.14} & 0.86 & 0.127 & 94 \\
+TE$_0$ & 2.2 & agua & $-344$ & $+439$ & 0.84 & 1.17 & 0.105 & 78 \\
+TE$_0$ & 1.0 & SiO$_2$ & $-805$ & $+1027$ & 1.25 & 0.79 & 0.239 & — \\
+TE$_0$ & 1.5 & SiO$_2$ & $-465$ & $+593$ & 1.05 & 0.94 & 0.168 & — \\
+TE$_0$ & 2.2 & SiO$_2$ & $-402$ & $+512$ & 0.78 & 1.26 & 0.140 & — \\
+TM$_0$ & 1.0–2.6 & ambos & $-1140$ a $-1860$ & $+1450$ a $+2370$ & 0.42–0.72 & 1.4–2.4 & 0.25–0.37 & 195–227 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\linewidth]{paso02_dispersion_h400/D_vs_lambda_H400_analito}\\[1ex]
+\includegraphics[width=0.9\linewidth]{paso02_dispersion_h400/D_vs_lambda_H400_sio2}
+\caption{$D(\lambda)$ para H = 400~nm con cladding de agua (arriba) y de óxido (abajo), para TE$_0$ y TM$_0$. Ninguna configuración es anómala en 1550~nm.}
+\end{figure}
+
+\begin{idea}
+\begin{itemize}
+\item \textbf{Todo es dispersión normal} en 1550~nm (como predice la literatura para 400~nm de espesor). Para anómala haría falta $H\gtrsim700$~nm, que no es la plataforma.
+\item El agua hace la dispersión \textbf{$\sim$20~\% menos normal} que el óxido.
+\item TE$_0$ ancho ($W\ge1.5$\um) da la dispersión normal más pequeña y plana: el perfil ideal para un SC ANDi. TM$_0$ es 3–4$\times$ más normal y con la mitad de $\gamma$: descartado.
+\item Finalistas: TE$_0$, $W = 1.0$, 1.5 y 2.2\um.
+\end{itemize}
+\end{idea}
+
+\subsection{paso02b — la dispersión completa frente al índice del analito}
+
+\textbf{Por qué.} paso02 dio el barrido completo en $\lambda$ solo para $n = 1.33$. Para que la GNLSE ``vea'' el analito hace falta $\beta(\omega; n)$, $\gamma(\lambda;n)$ y $q_{clad}(\lambda;n)$ completos para cada $n$.
+
+\textbf{Qué hace.} 3 anchos $\times$ 5 índices $\times$ 25 $\lambda$ = 375 solves (55~min), con la misma malla para que el error de discretización se cancele al restar. Un HDF5 por índice; el contrato guarda una tabla por clave \cod{te\_W1500\_n1.350}, etc., y un resumen con derivadas por ajuste lineal.
+
+\textbf{Resultado.} $\partial\beta_2/\partial n = +148$, $+354$ y $+128$~ps$^2$/km/RIU para $W = 1.0$, 1.5 y 2.2\um{} (TE$_0$). Es decir, de 1.33 a 1.37 el $\beta_2$ de $W = 1.5$\um{} sube $\approx14$~ps$^2$/km ($\sim$3~\%). Parece poco, pero el SC lo integra a lo largo de milímetros.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{paso02b_dispersion_vs_analito/D_vs_lambda_vs_n_analito_TE}
+\caption{$D(\lambda)$ del TE$_0$ para los cinco índices del analito. Las curvas se separan sobre todo en longitudes de onda largas, donde el modo tiene más campo afuera.}
+\end{figure}
+
+\subsection{GNLSE v2 — el integrador y su validación}
+
+\textbf{Qué cambia frente a la versión inicial.} En lugar de un Taylor hasta $\beta_4$, la dispersión entra completa: se ajusta un spline cúbico a $\beta(\omega)$ desde la tabla de $\neff(\lambda)$ del FDE, se le resta $\beta_0+\beta_1\omega$ y fuera de la tabla se extrapola con un polinomio de grado 4. La pérdida $\alpha(\omega)$ también es un arreglo, y fuera de la tabla vale $10^4$~m$^{-1}$ (borde absorbente). Así lo recomiendan Dudley 2006 y lo hacen Rebolledo-Salgado 2022 y Wang 2026.
+
+\textbf{RK4IP} (Hult, JLT 25, 3770 (2007)). Se separa $\partial_z A = (\hat L + \hat N)A$ con $\hat L = iD(\omega) - \alpha(\omega)/2$ (exacto en Fourier) y $\hat N$ el término no lineal. Se pasa a la ``imagen de interacción'' $A_I = e^{-(z-z_0)\hat L}A$, donde solo queda $\hat N$, y se integra con Runge–Kutta de orden 4 medio paso a cada lado. Error global $O(h^4)$; la convergencia se comprueba duplicando el número de pasos (máximo 0.9~dB de diferencia en $S>-40$~dB).
+
+\textbf{Funciones} (\cod{comun/gnlse\_v2.py}): \cod{operador\_desde\_neff} (tabla $\to D(\omega)$), \cod{gnlse} (RK4IP, guarda $A(z)$ en \cod{n\_guardar} planos), \cod{pulso} (sech/gauss), \cod{espectro\_lambda} (de $\omega$ a $\lambda$ en dB) y \cod{ancho} (bordes a un nivel dado).
+
+\textbf{Validación} (\cod{pruebas\_gnlse\_v2.py}):
+\begin{itemize}
+\item \textbf{Dudley 2006, Fig.~3} (fibra de cristal fotónico, régimen anómalo, Raman): el código da 519–1216~nm a $-20$~dB frente a 550–1100~nm leídos de la figura (10~\% de diferencia, dentro de lo que permite leer bordes a ojo).
+\item \textbf{Rebolledo-Salgado 2022} (SiN ANDi, perfil parabólico con $\beta_2 = 44$~ps$^2$/km, $\beta_3 = -0.305$~ps$^3$/km y $\beta_4 = 3.33\times10^{-3}$~ps$^4$/km): con 328~pJ da 1090–2105~nm frente a 1010–2020~nm del artículo.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{validacion_gnlse_v2/dudley2006_fig3}\\[1ex]
+\includegraphics[width=\linewidth]{validacion_gnlse_v2/rebolledo2022_andi}
+\caption{Validación de la GNLSE v2. Arriba: el caso clásico de Dudley 2006 (Fig.~3), espectro y evolución en $z$. Abajo: SC ANDi en SiN de Rebolledo-Salgado 2022 para tres energías.}
+\end{figure}
+
+\subsection{paso07 — primer SC frente al índice (arquitectura B)}
+
+\textbf{Qué hace.} Para cada $(W, n)$ toma la tabla de paso02b y arma $D(\omega)$, $\gamma$ y $\alpha(\omega) = 1~\mathrm{dB/cm} + \ngr\,q_{clad}\,\alpha_\mathrm{agua}$. Lanza un sech$^2$ de 100~fs a 1550~nm y guarda el espectro en $z = 2$, 5 y 10~mm. Repite sin la absorción del agua como control, para separar la parte dispersiva de la parte absorbente. La sensibilidad es la pendiente lineal de cada métrica frente a $n$.
+
+\begin{table}[H]
+\centering\small
+\caption{Sensibilidades a $z = 5$~mm (paso07).}
+\begin{tabular}{@{}rrccc@{}}
+\toprule
+$W$ (\textmu m) & $E$ (pJ) & borde azul $-20$~dB, con/sin agua (nm/RIU) & borde rojo, con/sin (nm/RIU) & transmisión (dB/RIU) \\
+\midrule
+1.0 & 300 & $+171$ / $+119$ & $-60$ / $-37$ & $-8.8$ \\
+1.5 & 300 & $+277$ / $+153$ & $-87$ / $-88$ & $-7.0$ \\
+\textbf{1.5} & \textbf{1000} & $\mathbf{+377}$ / $\mathbf{+331}$ & $\mathbf{-143}$ / $\mathbf{-117}$ & $-7.8$ \\
+2.2 & 1000 & $+217$ / $+147$ & $-113$ / $-72$ & $-6.8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{paso07_sc_vs_analito/sc_vs_n_W1500}
+\caption{SC de salida para $n = 1.33$–$1.37$ (TE$_0$, $W = 1.5$\um, 5~mm). A 1~nJ el borde azul se corre $\approx15$~nm hacia el rojo entre 1.33 y 1.37.}
+\end{figure}
+
+\begin{idea}
+Al subir $n$ el SC se angosta por los dos bordes. La mayor parte del efecto es dispersivo (el control sin agua conserva $+331$ de los $+377$~nm/RIU); la absorción del agua suma en el flanco azul. El ancho total cambia $\approx-520$~nm/RIU, del orden del corrimiento de resonancia de un anillo (94–140~nm/RIU) pero sin resonador. Faltaba saber si eso sobrevive al ruido de energía del láser: eso es la semana 2.
+\end{idea}
+
+%=====================================================================
+\section{Semana 2: mapa de diseño y robustez (paso08)}
+
+\subsection{Qué se barre y qué se mide}
+
+396 corridas de la GNLSE (72~min): TE$_0$, $W\in\{1.0, 1.5, 2.2\}$\um{} $\times$ $E\in\{30, 100, 300, 600, 1000, 2000\}$~pJ $\times$ 5 índices, con y sin agua, guardando $z\in\{1,2,3,4,5,6,8,10\}$~mm de cada corrida; más $E(1\pm5\%)$ en $n = 1.33$, 1.35 y 1.37. Malla de $2^{14}$ puntos en 16~ps.
+
+Métricas $M$ de cada espectro: bordes azul y rojo y ancho a $-20$ y $-30$~dB (con \textbf{interpolación lineal} entre muestras, para no cuantizar a la rejilla de $\sim$1~nm que en paso07 daba pendientes 0.0), centroide, ancho rms, transmisión total y cociente de potencia azul/rojo.
+
+\subsection{Sensibilidad, robustez y la idea diferencial}
+
+Para cada métrica se calculan dos derivadas:
+\begin{equation}
+S_n = \frac{\partial M}{\partial n}\ \text{(ajuste lineal en los 5 índices)},\qquad
+S_{\ln E} = \frac{\partial M}{\partial \ln E} \approx \frac{M(1.05E) - M(0.95E)}{\ln 1.05 - \ln 0.95}.
+\end{equation}
+Un cambio de energía $\delta E/E = \varepsilon$ mueve la métrica $S_{\ln E}\,\varepsilon$, lo mismo que un cambio de índice
+\begin{equation}
+\Delta n_{eq} = \left|\frac{S_{\ln E}\cdot0.05}{S_n}\right| \qquad(\text{índice que imita }\pm5\%\text{ de energía}).
+\end{equation}
+Esa es la cifra de mérito de robustez: tiene que ser mucho menor que el rango que se quiere medir (0.04~RIU).
+
+\textbf{Canal diferencial.} Se divide el mismo pulso en dos guías idénticas: la de señal (analito $n$) y una de referencia cubierta con agua pura ($n_{ref} = 1.33$). Se mide la diferencia
+\begin{equation}
+\Delta M = M(n, E) - M(n_{ref}, E) \approx S_n(E)\,(n-n_{ref}).
+\end{equation}
+Si la energía cambia, cambian las dos guías igual y el término de offset se cancela: en $n = n_{ref}$ la lectura es cero sin importar $E$. Lo que queda es que la \emph{pendiente} $S_n$ depende un poco de $E$:
+\begin{equation}
+\Delta M(E(1+\varepsilon)) \approx \Big[S_n + \varepsilon\,\frac{\partial S_n}{\partial\ln E}\Big](n - n_{ref})
+\;\Rightarrow\;\text{error relativo de escala} = \varepsilon\,\frac{\partial S_n/\partial\ln E}{S_n}.
+\end{equation}
+En el código esto se evalúa entre $n_{hi} = 1.37$ y $n_{lo} = 1.33$: $S^{dif}_{\ln E} = \partial[M(n_{hi}) - M(n_{lo})]/\partial\ln E$, $\Delta n^{dif}_{eq} = |S^{dif}_{\ln E}\cdot0.05/S^{dif}_n|$, y el error de escala es $\Delta n^{dif}_{eq}/0.04$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{diferencial}
+\caption{Idea del canal diferencial (ilustrativa). Izquierda: con un canal solo, $\pm5\%$ de energía desplaza toda la curva y se confunde con $\Delta n\approx0.03$. Derecha: la diferencia señal $-$ referencia pasa por cero en $\Delta n = 0$ para cualquier energía; solo cambia ligeramente la pendiente. El panel derecho dibuja un error de escala exagerado de $\pm5\%$ para que se vea; el valor calculado para el punto de operación ($W = 1.5$~\textmu m, 1~nJ, ancho a $-20$~dB) es de 0.5\% (mediana en $z = 3$–6~mm, paso08; tabla de robustez de este documento).}
+\end{figure}
+
+\subsection{Resultados}
+
+\begin{table}[H]
+\centering\small
+\caption{Robustez con absorción del agua; medianas sobre $z = 3$–6~mm (paso08).}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+métrica & $W$, $E$ & $S_n$ & $\Delta n_{eq}$ canal solo & $\Delta n_{eq}$ diferencial & error de escala \\
+\midrule
+ancho $-20$~dB & \textbf{1.5\textmu m, 1~nJ} & $\mathbf{-485}$~nm/RIU & $3.1\times10^{-2}$ & $1.8\times10^{-4}$ & \textbf{0.5~\%} \\
+ancho $-20$~dB & 2.2\textmu m, 1~nJ & $-334$~nm/RIU & $4.4\times10^{-2}$ & $1.8\times10^{-4}$ & 0.4~\% \\
+borde azul $-20$~dB & 1.5\textmu m, 1~nJ & $+370$~nm/RIU & $2.8\times10^{-2}$ & $1.6\times10^{-3}$ & 3.9~\% \\
+cociente azul/rojo & 1.5\textmu m, 300~pJ & $-13.8$~dB/RIU & $5.2\times10^{-3}$ & $3.0\times10^{-4}$ & 0.8~\% \\
+ancho $-20$~dB & 1.5\textmu m, 2~nJ & $-721$~nm/RIU & $2.5\times10^{-2}$ & $1.0\times10^{-2}$ & 26~\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{paso08_mapa_diseno_B/mapa_anchom20}
+\caption{Mapa de diseño para el ancho a $-20$~dB. Filas: sensibilidad $S_n$; $\Delta n_{eq}$ con un canal solo; $\Delta n_{eq}$ diferencial (escala logarítmica). Columnas: $W = 1.0$, 1.5 y 2.2\um. Las celdas muy claras de la tercera fila (por ejemplo $W = 1.5$\um, 1~nJ, 5~mm) son cancelaciones accidentales y no deben leerse como el valor típico.}
+\label{fig:mapa}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{paso08_mapa_diseno_B/mapa_azulm20}\\[1ex]
+\includegraphics[width=0.8\linewidth]{paso08_mapa_diseno_B/mapa_cociente_az_rojo_dB}
+\caption{Los mismos mapas para el borde azul a $-20$~dB (arriba) y el cociente de potencia azul/rojo (abajo).}
+\end{figure}
+
+\begin{idea}
+\begin{itemize}
+\item \textbf{Un canal solo no es robusto.} Subir $n$ y bajar $E$ hacen casi lo mismo al SC (los dos lo angostan), así que $\pm5\%$ de energía imita $\Delta n\approx0.03$, casi todo el rango.
+\item \textbf{Con referencia de agua pura} mejora 10–30$\times$: ya no hay offset y queda un error de escala de 0.5–5~\%. Ejemplo: un $\Delta n = 0.010$ verdadero se lee entre 0.0098 y 0.0102.
+\item \textbf{Punto de operación de B:} TE$_0$, $W = 1.5$\um, $E = 1$~nJ, $z\approx4$–6~mm, ancho a $-20$~dB en diferencial; $S\approx-485$~nm/RIU. Respaldo: $W = 2.2$\um, 1~nJ.
+\item A 2~nJ empeora: el SC llega a las bandas de absorción del agua y la pendiente depende mucho de la energía.
+\item Lectura práctica: con un OSA de 20~pm, $20~\mathrm{pm}/485~\mathrm{nm\,RIU^{-1}}\approx4\times10^{-5}$~RIU por muestra (antes de promediar).
+\end{itemize}
+\end{idea}
+
+\begin{correccion}[Corrección a lo que se dijo antes en el chat]
+En la explicación anterior se dijo que el diferencial mejoraba la robustez ``unas 4000 veces'' ($\Delta n_{eq}\approx7.6\times10^{-6}$). \textbf{Eso era una cancelación accidental}: en la corrida rápida la derivada mixta $\partial S_n/\partial\ln E$ pasaba casi por cero justo en ese punto. El mapa completo (Fig.~\ref{fig:mapa}, tercera fila) muestra que esas celdas son aisladas. El valor representativo es la \textbf{mediana}: mejora de 10–30$\times$ y error de escala de 0.5–5~\%.
+
+Otra corrección de graficación: la primera versión de los mapas usaba un eje logarítmico de energía que escondía las energías menores que 1~nJ. Se rehízo con ejes categóricos (se regenera con \cod{paso08\_mapa\_diseno\_B.py --solo-figuras}).
+\end{correccion}
+
+%=====================================================================
+\section{Adelanto de la semana 3: arquitectura A (paso09)}
+
+\subsection{Teoría del anillo add-drop}
+
+Un anillo de longitud $L = 2\pi R$ acoplado a dos buses con coeficientes de \emph{campo} $\kappa_{1,2}$ ($t_i^2 + \kappa_i^2 = 1$) y transmisión de un paso $a = e^{-\alpha L/2}$ tiene (Bogaerts et al., LPR 6, 47 (2012)):
+\begin{equation}
+T_\mathrm{drop} = \frac{\kappa_1^2\kappa_2^2\,a}{1 - 2t_1t_2a\cos\phi + (t_1t_2a)^2},\qquad
+T_\mathrm{thr} = \frac{t_1^2 - 2t_1t_2a\cos\phi + (t_2a)^2}{1 - 2t_1t_2a\cos\phi + (t_1t_2a)^2},\qquad
+\phi = \frac{2\pi\neff L}{\lambda}.
+\end{equation}
+Resuena cuando $\phi = 2\pi m$. Separación entre resonancias, ancho y factor de calidad:
+\begin{equation}
+\mathrm{FSR} = \frac{\lambda^2}{\ngr L},\qquad Q_L = \frac{\lambda}{\mathrm{FWHM}},\qquad
+\mathrm{FWHM} \approx \frac{(1 - t_1t_2a)\lambda^2}{\pi\ngr L\sqrt{t_1t_2a}}.
+\end{equation}
+Si el analito cambia $n$, la resonancia se corre
+\begin{equation}
+\frac{\partial\lambda_{res}}{\partial n} = S(\lambda) = \frac{\lambda}{\ngr}\frac{\partial\neff}{\partial n}.
+\end{equation}
+
+\textbf{Qué hace el código.} La clase \cod{Anillo} interpola $\neff(\lambda)$ y $q_{clad}(\lambda)$ del FDE de la guía del anillo ($W = 0.8$\um{} en agua), toma $\partial\neff/\partial n$ del barrido de sensado, y arma $\alpha(\lambda) = \Gamma_{abs}\alpha_\mathrm{agua} + 7.8$~dB/cm (curvatura y acopladores, de la tesis). $R = 18.35$\um. El SC de entrada es el de la guía con óxido ($W = 1.5$\um, 1~nJ, 5~mm, 1226–1843~nm a $-20$~dB). \cod{validar} compara con la tesis; \cod{picos} y \cod{lambda\_pico\_fino} ubican cada resonancia con una parábola sub-muestra.
+
+\begin{table}[H]
+\centering\small
+\caption{Anillo modelado frente a la tesis (resonancia cerca de 1553.7~nm, $n = 1.33$). No se ajustó ningún parámetro.}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & modelo & tesis & diferencia \\
+\midrule
+FSR (nm) & 10.216 & 10.264 & $-0.5\%$ \\
+FWHM (pm) & 212 & 163 & $+30\%$ \\
+$Q_L$ & 7348 & 9536 & $-23\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\ojo{los $\kappa$ de la tesis (0.22 y 0.17) son coeficientes de campo. La primera versión los usó como de potencia y daba un $Q$ 5$\times$ menor; con $\kappa^2$ el FSR cuadra y el $Q$ queda razonablemente cerca.}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{paso09_arquitectura_A/arquitectura_A}
+\caption{Arquitectura A. Arriba izquierda: SC generado en óxido. Arriba derecha: salida drop para los cinco índices. Abajo izquierda: zoom de una resonancia, que se corre $\approx1.9$~nm por cada 0.01~RIU (y salta de orden). Abajo derecha: $S(\lambda)$ de cada resonancia iluminada por el SC.}
+\end{figure}
+
+\begin{idea}
+\begin{itemize}
+\item El SC ilumina \textbf{$\sim$60 resonancias} a la vez, y $S$ crece con $\lambda$: 148~nm/RIU en 1250~nm, 190 en 1550~nm, 245 en 1856~nm (el modo tiene más campo afuera a $\lambda$ larga).
+\item Una resonancia sola es \textbf{ambigua}: se repite cada $\mathrm{FSR}/S\approx0.054$~RIU. Como $S$ es distinta en cada resonancia, el patrón completo identifica $\Delta n$ sin ambigüedad: es una ventaja que da el SC.
+\item El cociente drop/through en la misma $\lambda$ es \textbf{inmune a la energía del pulso} por construcción (las dos salidas escalan igual), sin canal de referencia.
+\end{itemize}
+\end{idea}
+
+%=====================================================================
+\clearpage
+\section{Los códigos a grandes rasgos}
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Archivo (en \cod{seccion\_v1/}) & Motor & Qué hace \\
+\midrule
+\cod{main.py} & Linux & Orquestador: \cod{--solo}, \cod{--desde}, \cod{--perfil rapido}, \cod{--reanudar}. Lanza los pasos de Lumerical con el Python de Windows. \\
+\cod{comun/seccion.py}, \cod{entorno.py} & Lumerical & Abre MODE, construye la sección (núcleo SiN 400~nm, cladding), resuelve el FDE y separa TE$_0$/TM$_0$. \\
+\cod{comun/almacen.py} & — & HDF5 por barrido con \cod{flags/computed} (reanudable) y contrato \cod{salida.json}. \\
+\cod{pasos/paso00\_validacion.py} & FDE & Reproduce la guía 800$\times$400 de la tesis. \\
+\cod{pasos/paso02\_dispersion\_h400.py} & FDE & 8 anchos $\times$ 25 $\lambda$ $\times$ 2 claddings: $D$, $\gamma$, $\Aeff$, $\Gamma$. \\
+\cod{pasos/paso02b\_dispersion\_vs\_analito.py} & FDE & Tablas $\neff(\lambda;n)$, $\gamma$, $q_{clad}$ por $(W,n)$ y $\partial\beta_2/\partial n$. \\
+\cod{comun/gnlse\_v2.py} & Python & GNLSE RK4IP con $\beta(\omega)$ por spline, $\alpha(\omega)$, choque y Raman opcional. \\
+\cod{pruebas\_gnlse\_v2.py} & Python & Valida contra Dudley 2006 y Rebolledo-Salgado 2022. \\
+\cod{pasos/paso07\_sc\_vs\_analito.py} & Python & \cod{caso()}: tabla $\to$ operadores $\to$ GNLSE; \cod{metricas()}: bordes y ancho. \\
+\cod{pasos/paso08\_mapa\_diseno\_B.py} & Python & Barrido $(W,E,z,n)$, $E\pm5\%$, $S_n$, $S_{\ln E}$, $\Delta n_{eq}$ solo y diferencial, rankings y mapas. \\
+\cod{pasos/paso09\_arquitectura\_A.py} & Python & SC en óxido + clase \cod{Anillo} (transferencias drop/through), validación con la tesis, $S(\lambda)$ por resonancia. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Los tiempos fueron: paso02, 70~min; paso02b, 55~min (Lumerical local, en serie y solo con el Lumerical libre de la tesis); paso07, minutos; paso08, 72~min; paso09, minutos (Python puro).
+
+%=====================================================================
+\section{Lo que sigue}
+
+\begin{enumerate}
+\item \textbf{Cerrar la semana 2: variante de dos tramos.} SC generado bajo óxido ($L_1$) y luego un tramo corto con analito ($L_2$). Separa ``generar'' de ``sensar'': el SC ya formado solo sufre el cambio de dispersión y la absorción en $L_2$. Es Python puro con las tablas que ya existen.
+\item \textbf{Semana 3:}
+ \begin{itemize}
+ \item Fabricación: FDE de $W\pm10$~nm y $H\pm2\%$ (necesita Lumerical libre).
+ \item $n_2$: repetir con $\gamma/3.6$ (valor de Porcel) para ver cuánto depende el punto de operación del $n_2$ supuesto.
+ \item \textbf{Temperatura:} es la amenaza principal; $dn_\mathrm{agua}/dT\approx-1\times10^{-4}$~K$^{-1}$, así que 1~°C imita $10^{-4}$~RIU. Idea: usar la $S(\lambda)$ de A y la respuesta de B para separar $T$ de $n$.
+ \item Comparar A y B con un límite de detección común.
+ \item Coherencia $|g_{12}|$ con ensambles de ruido en el cluster (solo si no hay trabajos de la tesis).
+ \end{itemize}
+\item \textbf{Semana 4:} figuras finales e informe.
+\end{enumerate}
+
+\end{document}

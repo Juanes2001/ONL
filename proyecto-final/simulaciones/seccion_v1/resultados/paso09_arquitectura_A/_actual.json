@@ -1,0 +1,141 @@
+{
+  "actual": "ab3d60a72e826da4",
+  "firmas": {
+    "8be2040fc22db9d4": {
+      "generado": "2026-11-23T12:57:43-05:00",
+      "config": {
+        "W_GEN_UM": 1.5,
+        "ENERGIAS_PJ": [
+          1000.0
+        ],
+        "T_FWHM_FS": 100.0,
+        "LAMBDA0_NM": 1550.0,
+        "Z_MM": [
+          5.0
+        ],
+        "ALFA_BASE_DBCM": 1.0,
+        "ALFA_FUERA_TABLA_1_M": 10000.0,
+        "N_PUNTOS": 8192,
+        "VENTANA_PS": 8.0,
+        "N_PASOS": 1200,
+        "W_ANILLO_UM": 0.8,
+        "R_UM": 18.35,
+        "KAPPA1_2": 0.22,
+        "KAPPA2_2": 0.17,
+        "ALFA_EXTRA_DBCM": 7.8,
+        "N_ANALITO": [
+          1.33,
+          1.34,
+          1.35,
+          1.36,
+          1.37
+        ],
+        "DN_PEQUENO": 0.001,
+        "LAMBDA_MIN_NM": 1150.0,
+        "LAMBDA_MAX_NM": 1950.0,
+        "PASO_PM": 5.0,
+        "LAMBDAS_LECTURA_NM": [
+          1250,
+          1350,
+          1450,
+          1550,
+          1650,
+          1750,
+          1850
+        ],
+        "PERFIL": "rapido"
+      }
+    },
+    "e0d09069f7e96e29": {
+      "generado": "2026-11-23T12:58:17-05:00",
+      "config": {
+        "W_GEN_UM": 1.5,
+        "ENERGIAS_PJ": [
+          1000.0
+        ],
+        "T_FWHM_FS": 100.0,
+        "LAMBDA0_NM": 1550.0,
+        "Z_MM": [
+          5.0
+        ],
+        "ALFA_BASE_DBCM": 1.0,
+        "ALFA_FUERA_TABLA_1_M": 10000.0,
+        "N_PUNTOS": 8192,
+        "VENTANA_PS": 8.0,
+        "N_PASOS": 1200,
+        "W_ANILLO_UM": 0.8,
+        "R_UM": 18.35,
+        "KAPPA1_2": 0.0484,
+        "KAPPA2_2": 0.028900000000000006,
+        "ALFA_EXTRA_DBCM": 7.8,
+        "N_ANALITO": [
+          1.33,
+          1.34,
+          1.35,
+          1.36,
+          1.37
+        ],
+        "DN_PEQUENO": 0.001,
+        "LAMBDA_MIN_NM": 1150.0,
+        "LAMBDA_MAX_NM": 1950.0,
+        "PASO_PM": 5.0,
+        "LAMBDAS_LECTURA_NM": [
+          1250,
+          1350,
+          1450,
+          1550,
+          1650,
+          1750,
+          1850
+        ],
+        "PERFIL": "rapido"
+      }
+    },
+    "ab3d60a72e826da4": {
+      "generado": "2026-11-23T12:58:43-05:00",
+      "config": {
+        "W_GEN_UM": 1.5,
+        "ENERGIAS_PJ": [
+          300.0,
+          1000.0
+        ],
+        "T_FWHM_FS": 100.0,
+        "LAMBDA0_NM": 1550.0,
+        "Z_MM": [
+          5.0
+        ],
+        "ALFA_BASE_DBCM": 1.0,
+        "ALFA_FUERA_TABLA_1_M": 10000.0,
+        "N_PUNTOS": 16384,
+        "VENTANA_PS": 16.0,
+        "N_PASOS": 3000,
+        "W_ANILLO_UM": 0.8,
+        "R_UM": 18.35,
+        "KAPPA1_2": 0.0484,
+        "KAPPA2_2": 0.028900000000000006,
+        "ALFA_EXTRA_DBCM": 7.8,
+        "N_ANALITO": [
+          1.33,
+          1.34,
+          1.35,
+          1.36,
+          1.37
+        ],
+        "DN_PEQUENO": 0.001,
+        "LAMBDA_MIN_NM": 1150.0,
+        "LAMBDA_MAX_NM": 1950.0,
+        "PASO_PM": 2.0,
+        "LAMBDAS_LECTURA_NM": [
+          1250,
+          1350,
+          1450,
+          1550,
+          1650,
+          1750,
+          1850
+        ],
+        "PERFIL": "completo"
+      }
+    }
+  }
+}

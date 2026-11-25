@@ -1,0 +1,109 @@
+{
+  "actual": "ec3fca0769cbceb8",
+  "firmas": {
+    "5ea6c53135e2b6c0": {
+      "generado": "2026-11-23T12:53:58-05:00",
+      "config": {
+        "W_UM": [
+          1.5
+        ],
+        "POL": "te",
+        "ENERGIAS_PJ": [
+          300.0,
+          1000.0
+        ],
+        "PERTURBACION_E": 0.05,
+        "N_REF": 1.35,
+        "T_FWHM_FS": 100.0,
+        "LAMBDA0_NM": 1550.0,
+        "Z_MM": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          8.0,
+          10.0
+        ],
+        "ALFA_BASE_DBCM": 1.0,
+        "ALFA_FUERA_TABLA_1_M": 10000.0,
+        "N_PUNTOS": 8192,
+        "VENTANA_PS": 8.0,
+        "N_PASOS": 1200,
+        "NIVELES_DB": [
+          -20.0,
+          -30.0
+        ],
+        "BANDA_AZUL_NM": [
+          1300,
+          1450
+        ],
+        "BANDA_ROJA_NM": [
+          1650,
+          1800
+        ],
+        "ABSORCION_AGUA": [
+          true,
+          false
+        ],
+        "PERFIL": "rapido"
+      }
+    },
+    "ec3fca0769cbceb8": {
+      "generado": "2026-11-23T12:55:28-05:00",
+      "config": {
+        "W_UM": [
+          1.0,
+          1.5,
+          2.2
+        ],
+        "POL": "te",
+        "ENERGIAS_PJ": [
+          30.0,
+          100.0,
+          300.0,
+          600.0,
+          1000.0,
+          2000.0
+        ],
+        "PERTURBACION_E": 0.05,
+        "N_REF": 1.35,
+        "T_FWHM_FS": 100.0,
+        "LAMBDA0_NM": 1550.0,
+        "Z_MM": [
+          1.0,
+          2.0,
+          3.0,
+          4.0,
+          5.0,
+          6.0,
+          8.0,
+          10.0
+        ],
+        "ALFA_BASE_DBCM": 1.0,
+        "ALFA_FUERA_TABLA_1_M": 10000.0,
+        "N_PUNTOS": 16384,
+        "VENTANA_PS": 16.0,
+        "N_PASOS": 3000,
+        "NIVELES_DB": [
+          -20.0,
+          -30.0
+        ],
+        "BANDA_AZUL_NM": [
+          1300,
+          1450
+        ],
+        "BANDA_ROJA_NM": [
+          1650,
+          1800
+        ],
+        "ABSORCION_AGUA": [
+          true,
+          false
+        ],
+        "PERFIL": "completo"
+      }
+    }
+  }
+}

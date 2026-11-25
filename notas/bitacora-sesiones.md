@@ -3,6 +3,146 @@
 Registro de cada sesión de trabajo en el repositorio: qué se hizo, qué decisiones se tomaron y
 qué queda pendiente. La entrada más reciente va arriba.
 
+## 2026-11-25 (miércoles) — Agentes de apoyo: documentalista y archivista
+
+- Se crearon `.claude/agents/documentalista.md` (Sonnet: lectura y redacción de documentos) y `.claude/agents/archivista.md` (Haiku: mover archivos, nunca borra).
+- El reparto quedó en `CLAUDE.md` (sección "Reparto de trabajo entre modelos").
+- Se corrigió el pie de la figura del canal diferencial del PDF explicativo de las semanas 1 y 2: el panel derecho es ilustrativo (error de escala exagerado de ±5 %); el valor calculado en el punto de operación es 0.5 %.
+- **GDS conceptuales de A y B:** `proyecto-final/gds-arquitecturas/` (`generar_gds.py`, `figuras_gds.py`; capas genéricas, sin PDK). Hallazgos: en B la entrada (punta + divisor + brazos, 0.62 mm de óxido) acumula hasta ~8 rad de fase no lineal antes del analito, y eso no está en paso07/08; en A, paso09 usó el anillo con W = 0.8 µm y R = 18.35 µm, y el FDTD de la tesis es 850 nm y 18.2372 µm; la Fig. 3 del PDF dibuja mal la salida drop (sale hacia atrás).
+- Por corregir en PDF y ESTADO.md: ancho de Dudley +27 % (no 10 %); error de escala de B 1–4 % (no 0.5 %).
+
+### Pendiente
+- Semana 2: variante de dos tramos (generar en óxido + tramo corto con analito).
+- Semana 3 (ver pendientes de la entrada 2026-11-23).
+
+## 2026-11-23 (lunes) — Semana 2: mapa de diseño de B, robustez a la energía y arquitectura A
+
+- **PDF explicativo de las semanas 1 y 2:** `proyecto-final/explicacion-simulaciones/explicacion-simulaciones-semanas-1-2.pdf` (15 pp.), con teoría, fórmulas, códigos y resultados con figuras. Se compila con Tectonic; los esquemas ilustrativos se generan con `codigo/esquemas.py` (Python de Windows). Incluye la corrección de la cifra de 4000× dada antes en el chat.
+- **paso08_mapa_diseno_B** (nuevo, 396 corridas, 72 min):
+  - **Canal solo: no robusto.** ±5 % de energía imita Δn ≈ 0.03 RIU, porque subir n y bajar la energía angostan el SC de forma casi igual.
+  - **Con un canal de referencia de agua pura** (medida diferencial) queda un error de escala de 0.5–5 %, sin offset.
+  - Punto de operación: TE₀ W = 1.5 µm, 1 nJ, z ≈ 4–6 mm, ancho −20 dB diferencial: S ≈ −485 nm/RIU, error de escala 0.5 %.
+  - Se corrigió la figura (el eje log ocultaba las energías bajas) y la cifra de 7.6e-6 de la corrida rápida, que era una cancelación accidental.
+- **paso09_arquitectura_A** (nuevo, adelanto de la semana 3): SC en óxido → anillo sensor.
+  - Los κ de la tesis son de campo. Validación: FSR −0.5 %, Q_L −23 %.
+  - S(λ) = 148–245 nm/RIU a lo ancho del SC, unas 60 resonancias; rompe la ambigüedad de FSR.
+  - La lectura ratiométrica es inmune a la energía.
+- Detalle en `seccion_v1/ESTADO.md` §1-quater y §1-quinquies.
+
+### Pendiente
+- Semana 2: variante de dos tramos (generar en óxido + tramo corto con analito).
+- Semana 3: robustez a fabricación (FDE de W ± 10 nm, H ± 2 %), n₂ de Porcel (γ/3.6), temperatura (dn/dT del agua como falso analito; probar si S(λ) de A y la respuesta de B separan T de n); comparar A y B con un LOD común; |g₁₂| en el cluster.
+
+## 2026-11-19 (jueves, tarde-noche) — Plan de acción y semana 1 de simulaciones (SC vs analito)
+
+- **Plan de acción de 4 semanas** en `proyecto-final/plan-accion-sc-sensado.md`: arquitectura A (SC en guía con óxido → anillo add-drop en agua) y B (el analito como cladding de la guía del SC).
+- **Protocolos:** se leyó `notas/Ficha_protocolos_simulacion_Lumerical_local_y_cluster.md`.
+  - Skill nueva: `cluster-wegener-ordenes`.
+  - Se ampliaron `lumerical-arranque-simulaciones` (cuelgue de apertura de MODE, colas, local o cluster) y `vigilancia-procesos-largos`.
+  - Se trajeron de la tesis `scripts/entry_cluster` y `scripts/cluster/{vigia.sh, progreso.sh}`; el vigía viene con `MAX_REINICIOS=0` por defecto, porque la autorización no se hereda.
+  - Plantillas en `proyecto-final/cluster/_plantilla/` (`run_python.slurm` para la GNLSE y el humo de FDTD).
+- **Incidencia:** el primer `paso00` tuvo el cuelgue de apertura conocido (MODE con la CPU congelada en 3 s, 29 MB, 3 h). Se mató con orden de Juanes y se relanzó tras liberar RAM (cerrar Opera y Edge), y abrió normal.
+- **GNLSE v2** (`seccion_v1/comun/gnlse_v2.py`): β(ω) completo, α(ω), choque y Raman.
+  - Validada contra Rebolledo-Salgado 2022 (régimen normal, 328 pJ: 1090–2105 nm frente a 1010–2020 nm) y Dudley 2006 (fisión, solitón Raman y onda dispersiva; bordes ±10 %).
+  - Script: `pruebas_gnlse_v2.py`.
+- **paso00** OK (±0.001 %).
+- **paso02** (70 min): ninguna configuración anómala en 1550 nm. TE₀ W ≥ 1.5 µm con agua da β₂ ≈ +440–480 ps²/km, plano en 1.05–2.15 µm. El agua da un D 20 % menos normal que el óxido. TM₀ queda descartado.
+- **paso02b** (nuevo, 55 min): β(ω) para n = 1.33–1.37 en TE W = 1.0/1.5/2.2 µm. ∂β₂/∂n = +148/+354/+128 ps²/km/RIU.
+- **paso07** (nuevo, arquitectura B): al subir n el SC se angosta y pierde potencia.
+  - Mejor caso (TE W = 1.5 µm, 1 nJ, 5 mm): borde azul ≈ +380 nm/RIU (+331 sin absorción del agua) y ancho ≈ −520 nm/RIU.
+  - Detalle en `seccion_v1/ESTADO.md` §1-bis y §1-ter.
+
+### Pendiente
+- Semana 2–3: mapa de diseño de B (L, energía), variante de dos tramos (óxido + analito), arquitectura A (transferencia del add-drop sobre el SC), robustez (energía ±5 %, fabricación, n₂ de Porcel, temperatura) y coherencia |g₁₂| (cluster).
+- Commit, solo cuando Juanes lo pida.
+
+## 2026-11-19 (jueves) — Proyecto final: guía impresa del estado del arte de SiN no lineal
+
+- Se creó `proyecto-final/guia-estado-del-arte/estado-del-arte-SiN-no-lineal.tex` → `.pdf` (10 pp.).
+  Sintetiza los tres informes de `proyecto-final/reports/`: propiedades no lineales SiN/Si,
+  supercontinuo en anillos y simulación add-drop. Contenido:
+  - resumen en cinco frases;
+  - para cada tema, qué se sabe y una tabla de artículos representativos que dice qué sacar de cada uno;
+  - herramientas: qué hace Lumerical y qué va en Python;
+  - fórmulas para los primeros cálculos;
+  - plan de arranque con los pasos de `seccion_v1`;
+  - orden de lectura (los 15 primeros) y lo que falta verificar.
+- `guia-estado-del-arte/codigo/primeros_numeros.py` usa la RK4IP de `seccion_v1/comun/no_lineal.py`
+  y produce las figuras en `guia-estado-del-arte/figuras/`. Con los supuestos de la literatura
+  (n₂ = 2.4e-19 m²/W, A_eff = 1 µm²):
+  - γ = 0.973 W⁻¹m⁻¹;
+  - escalas L_D, L_NL, N y z_WB para β₂ = +200, +500 y +800 ps²/km;
+  - P_th del anillo en Q_L = 1e4: 117 W (all-pass crítico) y 176 W (add-drop simétrico). El informe
+    previo daba 130 W porque usaba n = 1.8 en lugar de n_g = 2.1;
+  - GNLSE en dispersión normal (β₂ = +500 ps²/km, 2 cm): ancho a −30 dB de 182, 269 y 415 nm con
+    30, 100 y 300 pJ, saturado por el rompimiento de onda a ~2 mm.
+- **Lectura web de los 44 artículos de la guía** (4 agentes en paralelo, uno por tema): **35 leídos** (19 completos en el editor, PMC o un repositorio institucional, 16 vía arXiv) y **9 no accesibles**. Optica bloquea con CAPTCHA incluso sus artículos de acceso abierto.
+  - Una ficha `.md` por artículo, con plantilla fija y metadatos YAML, en `proyecto-final/lecturas/2026-11-19/<NN-tema>/`. Cada tema tiene su `_resumen-grupo.md`. El índice de la fecha está en `INDICE.md` y el general en `proyecto-final/lecturas/README.md`, que explica también cómo dar contexto a agentes futuros.
+  - La guía PDF (ahora 11 pp.) **solo lista los 9 por descargar** (sección 8) y quedó corregida con lo leído:
+    - Mbonde 2023 es anómalo gracias al TeO₂ (la guía de 400 nm sin recubrir es normal, su Fig. 1d).
+    - Rebolledo-Salgado 2022 usa una guía de 2700 × 690 nm, con β₂ = 44 ps²/km y una octava con ~50 fs y 328 pJ.
+    - El umbral de la guía (inicio de la MI) está verificado; el OPO estable pide ×1.54 (≈180 W en all-pass con Q = 1e4).
+    - γ vectorial: Ec. 39 de Afshar–Monro.
+    - z_WB: Brès ec. 13, válida para pulsos gaussianos.
+    - Hult usa paso fijo; Lægsgaard recomienda la M-GNLSE.
+    - Lihachev da 4 % de eficiencia de punta a punta y ~40 % en el chip.
+    - El β₂ de 400 nm es 2.5–5× el de los pulsos oscuros publicados.
+    - Ikeda midió SiN PECVD.
+    - Constantes del Si: corregidas según Lin 2007.
+    - El agua vuelve la dispersión menos normal (Diakonov, Moille).
+    - Para el anillo con finesse ≈ 12 hay que implementar el mapa de Ikeda.
+- **Flujo de papers:** se creó `bibliografia/papers/` con `por-leer/` (la cola, siempre vacía al terminar) y `leidos/AAAA-MM-DD/`. El `.gitignore` pasó de `bibliografia/*.pdf` a `bibliografia/**/*.pdf`, porque antes no cubría las subcarpetas.
+- Juanes descargó los 9 papers no accesibles y 3 agentes completaron sus fichas: **44/44 leídos**. Los PDF están en `bibliografia/papers/leidos/2026-11-19/`. Hallazgos:
+  - **Luke 2015:** el Sellmeier coincide exactamente con `n_sin_sellmeier` del repo (n(1.55 µm) = 1.996280). No hay que cambiar nada.
+  - **Tian 2026:** pares (n₀, n₂) confirmados; regla de Miller n₂ ∝ (n₀²−1)⁴/n₀².
+  - **Ikeda 2008:** el n₂ se midió en el all-pass (Q = 35 600), en SiN PECVD de 500 nm.
+  - **Porcel 2017** infiere para el LPCVD un n₂ 3.6 veces menor (≈ 6.7e-20 m²/W), en discrepancia con Gao y Tian. Se agrega una prueba de sensibilidad con γ/3.6.
+  - **Heidt 2010** no trae las fórmulas de z_WB ni del ancho máximo (se citan a Finot 2008 o Brès 2023).
+  - **Wang 2026** es anómalo (β₂ = −53.5 ps²/km), con 0.73 nJ en la guía; |g₁₂| = 0.81 solo a 350 pJ.
+  - **Halir 2012:** 1100 × 720 nm, 4.3 cm, bomba a 1335 nm, 0.8 dB/cm.
+  - **Dudley 2006:** GNLSE ec. 2 y g₁₂ ec. 6; su Fig. 3 coincide con SCGBookCode.
+- La guía PDF quedó actualizada (sección 8: "Lecturas: todas completas").
+- Siguen sin correr los pasos FDE.
+
+### Pendiente
+- Correr `paso00` y `paso02` cuando el Lumerical local esté libre de la tesis.
+- Commit, solo cuando Juanes lo pida.
+
+## 2026-11-18 (miércoles) — Resumen, Parte II: temas de la clase 9
+
+### Hecho
+- Se leyó la clase 9 del profesor (`notas/examen-1/Classes9.pdf`, escaneada, pp. 10–23 = pp. 37–50 del
+  cuaderno). Cubre:
+  - ondas acopladas de SFG y ajuste de fase (tipos I/II, sintonía por ángulo);
+  - cuasi-ajuste de fase y Manley–Rowe;
+  - SFG y SHG con agotamiento (sech/tanh, curvas con $\Delta s$);
+  - DFG, amplificación paramétrica y OPO (umbral DRO/SRO);
+  - armónicos con haces gaussianos ($J_q$);
+  - $\chi^{(3)}$ isótropo (casos THG y Kerr), $n_2$ y $\bar n_2$;
+  - autoenfoque y autoatrapamiento ($P_{\rm cr}$, $z_{\rm sf}$, solitón espacial);
+  - conjugación de fase por mezcla degenerada de cuatro ondas.
+- `notas/examen-1/resumen-examen-1-parte2.tex` → `.pdf` (13 pp., PDF aparte para imprimir). Desarrolla
+  esos temas con las ecuaciones del Boyd (caps. 2, 4 y 7) y sigue la numeración del resumen de la
+  Parte I.
+- A pedido de Juanes se añadió la §18: la derivación paso a paso de la ecuación de la envolvente
+  $A(z,\tau)$ (Boyd §7.5), desde la ecuación de onda en frecuencia, el desarrollo de $k(\omega)$ y el
+  paso al dominio del tiempo, hasta el tiempo retardado y la NLSE. Incluye los casos límite: pulso
+  gaussiano con solo GVD (y su conexión con la forma de Saleh de la Tarea 2), solo SPM y solitón
+  temporal.
+- Juanes aclaró que lo que quería era la ecuación **lineal** de la envolvente temporal y su
+  solución gaussiana, no la NLSE. Se añadió la §19 (Saleh §22.3), con lo que el PDF quedó en 16 pp.:
+  - deducción de $\partial_z\mathcal A=j(D_\nu/4\pi)\partial_t^2\mathcal A$: Helmholtz en frecuencia,
+    SVEA, Taylor de $\beta$, la regla $j2\pi f\leftrightarrow\partial_t$ y el marco móvil;
+  - solución por Fourier del pulso gaussiano, con las integrales gaussianas y la comprobación directa;
+  - módulo y fase: $\tau(z)$, $a(z)=z/z_0$, $z_0=\pi\tau_0^2/D_\nu$, intensidad y frecuencia
+    instantánea;
+  - interpretación, pulso con chirp inicial, analogía con el haz gaussiano, ejemplo numérico y la
+    equivalencia con Boyd.
+- `Classes9.pdf` no se sube al repo: es material del profesor.
+
+### Pendiente
+- Hacer commit y push del resumen Parte II. Aún no se hizo; ver el resumen de la conversación.
+
 ## 2026-11-15 (domingo) — Solucionario completo del taller de repaso del Examen 1
 
 ### Hecho

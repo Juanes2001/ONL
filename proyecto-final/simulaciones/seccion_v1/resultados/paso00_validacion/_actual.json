@@ -1,0 +1,38 @@
+{
+  "actual": "dd3e151465d79e9b",
+  "firmas": {
+    "dd3e151465d79e9b": {
+      "generado": "2026-11-19T18:58:37-05:00",
+      "config": {
+        "W_UM": 0.8,
+        "H_UM": 0.4,
+        "DLAM_NM": 5.0,
+        "TESIS": {
+          "N_MODOS": 8,
+          "Y_MARGEN_UM": 2.6,
+          "Z_ABAJO_UM": 2.0,
+          "Z_ARRIBA_UM": 2.0,
+          "MALLA_Y": 80,
+          "MALLA_Z": 60,
+          "MALLA_FINA_NM": 10.0,
+          "MALLA_FINA_PAD_UM": 0.3,
+          "MATERIALES_DISPERSIVOS": false,
+          "OCULTAR_GUI": true
+        },
+        "PROD": {
+          "N_MODOS": 8,
+          "Y_MARGEN_UM": 3.0,
+          "Z_ABAJO_UM": 3.0,
+          "Z_ARRIBA_UM": 3.0,
+          "MALLA_Y": 120,
+          "MALLA_Z": 100,
+          "MALLA_FINA_NM": 10.0,
+          "MALLA_FINA_PAD_UM": 0.3,
+          "MATERIALES_DISPERSIVOS": false,
+          "OCULTAR_GUI": true
+        },
+        "PERFIL": "completo"
+      }
+    }
+  }
+}

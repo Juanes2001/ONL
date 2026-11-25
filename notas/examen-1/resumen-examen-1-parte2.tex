@@ -1,0 +1,545 @@
+\documentclass[10pt]{article}
+% Resumen, Parte II: temas de la clase 9 del profesor (Classes9.pdf, pp. 10-23), para el Examen 1.
+% Compilar con XeLaTeX (dos pasadas) o Tectonic:  tectonic resumen-examen-1-parte2.tex
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[letterpaper,margin=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=black}
+
+\definecolor{tema}{RGB}{20,60,120}
+\definecolor{caja}{RGB}{235,241,250}
+\definecolor{idea}{RGB}{245,245,235}
+\definecolor{alerta}{RGB}{170,30,30}
+\titleformat{\section}{\Large\bfseries\color{tema}}{\thesection.}{0.5em}{}[\vspace{-0.4ex}\color{tema}\rule{\linewidth}{0.8pt}]
+\titleformat{\subsection}{\large\bfseries\color{tema}}{\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{3ex}{1.5ex}
+\titlespacing*{\subsection}{0pt}{2.2ex}{0.8ex}
+\setlist{itemsep=0.3ex,topsep=0.6ex,leftmargin=1.5em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8ex}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small Óptica No Lineal 2026-II — Resumen Examen 1 — Parte II (clase 9)}
+\rhead{\small p.~\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+
+\newcommand{\Ec}{\boldsymbol{\mathcal E}}
+\newcommand{\Hc}{\boldsymbol{\mathcal H}}
+\newcommand{\Dc}{\boldsymbol{\mathcal D}}
+\newcommand{\Bc}{\boldsymbol{\mathcal B}}
+\newcommand{\Pc}{\boldsymbol{\mathcal P}}
+\newcommand{\Sc}{\boldsymbol{\mathcal S}}
+\newcommand{\E}{\mathbf E}
+\newcommand{\Hv}{\mathbf H}
+\newcommand{\D}{\mathbf D}
+\newcommand{\kv}{\mathbf k}
+\newcommand{\rv}{\mathbf r}
+\newcommand{\J}{\mathbf J}
+\newcommand{\T}{\mathbf T}
+\newcommand{\R}{\mathbf R}
+\newcommand{\ud}{\hat{\mathbf u}}
+\newcommand{\cc}{\text{c.c.}}
+\newcommand{\ojo}[1]{{\color{alerta}\textbf{Ojo:} #1}}
+
+% Caja de fórmulas clave
+\newtcolorbox{clave}[1][]{enhanced,breakable,colback=caja,colframe=tema,boxrule=0.5pt,arc=2pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,#1}
+% Caja de idea física (qué significa, por qué importa)
+\newtcolorbox{idea}{enhanced,breakable,colback=idea,colframe=black!25,boxrule=0.4pt,arc=2pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,title={Idea física},fonttitle=\bfseries\small,
+  coltitle=black,colbacktitle=black!8}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{tema} Óptica No Lineal — Resumen para el Examen 1}\\[1ex]
+{\normalsize Temas 1–4: ondas electromagnéticas (Saleh 5.1, 5.2, 5.4, 2.2) · haz gaussiano, absorción y dispersión, pulsos (Saleh 3.1, 5.5, 5.6) · polarización y cristales (Saleh cap.~6) · susceptibilidad no lineal (Boyd cap.~1)}\\[1ex]
+{\small Juan E. Rodríguez Ochoa · UNAL · Prof. R. Acuña Herrera\\
+Saleh \& Teich, \emph{Fundamentals of Photonics}, 2.ª ed. (2007); Boyd, \emph{Nonlinear Optics}, 3.ª ed. (2008).\\
+Los números entre paréntesis, p.~ej. (5.2-25) o (1.4.24), son ecuaciones del libro correspondiente.}
+\end{center}
+\setcounter{section}{4}
+
+\begin{center}
+{\LARGE\bfseries\color{tema} Óptica No Lineal — Resumen para el Examen 1, Parte II}\\[1ex]
+{\normalsize Temas de la clase 9 (\texttt{Classes9.pdf}, pp.~10–23 = pp.~37–50 del cuaderno del profesor): ondas acopladas y procesos de segundo orden (Boyd cap.~2), $\chi^{(3)}$ isótropo e índice no lineal (Boyd §4.1–4.2), autoenfoque y conjugación de fase (Boyd §7.1–7.2), y la ecuación de propagación de pulsos (Boyd §7.5)}\\[1ex]
+{\small Juan E. Rodríguez Ochoa · UNAL · Prof. R. Acuña Herrera · Boyd, \emph{Nonlinear Optics}, 3.ª ed. (2008); Saleh \& Teich, 2.ª ed. (2007).\\
+Convención de Boyd en todo el documento: $\tilde E=Ee^{-i\omega t}+\cc$, $E=Ae^{ikz}$, $I=2n\epsilon_0c|A|^2$, $d_{\rm eff}=\chi^{(2)}/2$, SI. Los números entre paréntesis son ecuaciones del Boyd. Continúa la numeración del resumen de la Parte I (secciones 1–4).}
+\end{center}
+
+\tableofcontents
+
+%=====================================================================
+\section{Ecuación de onda no lineal y ondas acopladas (Boyd §2.1–2.2)}
+%=====================================================================
+\subsection{Ecuación de onda para cada componente de frecuencia}
+De Maxwell sin cargas ni corrientes libres y no magnético, con $\tilde{\mathbf D}=\epsilon_0\tilde{\mathbf E}+\tilde{\mathbf P}$:
+$\nabla\times\nabla\times\tilde{\mathbf E}+\frac{1}{c^2}\partial_t^2\tilde{\mathbf E}=-\frac{1}{\epsilon_0c^2}\partial_t^2\tilde{\mathbf P}$ (2.1.9b), la forma más general. En ONL $\nabla\cdot\tilde{\mathbf E}\neq0$ en general, pero se desprecia (es exactamente cero para ondas planas transversales y pequeño con amplitudes lentas). Separando $\tilde{\mathbf P}=\tilde{\mathbf P}^{(1)}+\tilde{\mathbf P}^{NL}$ y escribiendo cada frecuencia $\tilde{\mathbf E}_n=\mathbf E_n(\mathbf r)e^{-i\omega_nt}+\cc$:
+\begin{clave}
+$$\nabla^2\mathbf E_n(\mathbf r)+\frac{\omega_n^2}{c^2}\boldsymbol\epsilon^{(1)}(\omega_n)\cdot\mathbf E_n(\mathbf r)=-\frac{\omega_n^2}{\epsilon_0c^2}\mathbf P^{NL}_n(\mathbf r)\qquad(2.1.23)$$
+Es la ecuación del cuaderno (p.~37). Para cada frecuencia, la polarización no lineal es la \textbf{fuente} de esa onda.
+\end{clave}
+
+\subsection{Ecuaciones acopladas de la suma de frecuencias (SFG)}
+Supuestos (clase y Boyd p.~74): medio sin pérdidas, ondas planas colimadas, monocromáticas y CW, incidencia normal, sin doble refracción (walk-off), campo escalar.
+Prueba: $\tilde E_3=A_3(z)e^{i(k_3z-\omega_3t)}+\cc$, $k_3=n_3\omega_3/c$, $n_3^2=\epsilon^{(1)}(\omega_3)$.
+Fuente: $P_3=4\epsilon_0d_{\rm eff}E_1E_2=4\epsilon_0d_{\rm eff}A_1A_2e^{i(k_1+k_2)z}$ (2.2.6), donde el 4 es $2\times D$ con $D=2$, por ser dos campos distintos.
+Sustituyendo, se cancelan $-k_3^2A_3$ y $\epsilon^{(1)}\omega_3^2A_3/c^2$:
+$$\frac{d^2A_3}{dz^2}+2ik_3\frac{dA_3}{dz}=-\frac{4d_{\rm eff}\omega_3^2}{c^2}A_1A_2e^{i(k_1+k_2-k_3)z}\qquad(2.2.8)$$
+\textbf{Aproximación de amplitud lentamente variable (SVEA):} $\left|\frac{d^2A_3}{dz^2}\right|\ll\left|k_3\frac{dA_3}{dz}\right|$ (2.2.9), es decir, $A$ cambia poco en una longitud de onda.
+\begin{clave}
+$$\frac{dA_3}{dz}=\frac{2id_{\rm eff}\omega_3^2}{k_3c^2}A_1A_2e^{i\Delta kz},\quad
+\frac{dA_1}{dz}=\frac{2id_{\rm eff}\omega_1^2}{k_1c^2}A_3A_2^*e^{-i\Delta kz},\quad
+\frac{dA_2}{dz}=\frac{2id_{\rm eff}\omega_2^2}{k_2c^2}A_3A_1^*e^{-i\Delta kz}$$
+$$\Delta k=k_1+k_2-k_3\quad\text{(desajuste de vector de onda)}\qquad(2.2.10)\text{–}(2.2.12)$$
+Forma útil: $\dfrac{2id\omega^2}{kc^2}=\dfrac{2i\omega d}{nc}$. En general $\dfrac{dA_n}{dz}=\dfrac{i\omega_n}{2\epsilon_0n_nc}\,p_n\,e^{i\Delta kz}$ (2.2.13). En las tres ecuaciones aparece el mismo $d_{\rm eff}$: es la simetría de permutación total en un medio sin pérdidas.
+\end{clave}
+
+\subsection{Bomba no agotada: el factor sinc² y la longitud de coherencia}
+Con $A_1,A_2$ constantes se integra de $0$ a $L$: $A_3(L)=\frac{2id_{\rm eff}\omega_3^2A_1A_2}{k_3c^2}\,\frac{e^{i\Delta kL}-1}{i\Delta k}$ (2.2.15). Usando $\left|\frac{e^{i\Delta kL}-1}{\Delta k}\right|^2=L^2\,\mathrm{sinc}^2(\Delta kL/2)$:
+\begin{clave}
+$$I_3=\frac{8d_{\rm eff}^2\omega_3^2I_1I_2}{n_1n_2n_3\epsilon_0c^2}\,L^2\,\mathrm{sinc}^2\!\left(\frac{\Delta kL}{2}\right)\qquad(2.2.19)$$
+con $I_i=2n_i\epsilon_0c|A_i|^2$ y
+$$L_{\rm coh}=\frac{2}{\Delta k}\ \ (2.2.20),\qquad \text{factor}=\mathrm{sinc}^2(L/L_{\rm coh}).$$
+\ojo{otros textos definen $L_c=\pi/\Delta k$ (Saleh y el taller) o $2\pi/\Delta k$. Diga cuál usa.}
+\end{clave}
+\begin{idea}
+Con $\Delta k=0$ los dipolos de todo el cristal radian en fase: $A_3\propto L$ e $I_3\propto L^2$, porque la potencia crece como $N^2$, igual que en un arreglo de antenas en fase. Con $\Delta k\neq0$, tras $\sim L_{\rm coh}$ la onda generada se desfasa de la polarización que la impulsa y la energía regresa a $\omega_1,\omega_2$; por eso $I_3$ oscila con $L$ (franjas de Maker, Fig.~2.3.1).
+\end{idea}
+
+%=====================================================================
+\section{Ajuste de fase (\emph{phase matching}) (Boyd §2.3)}
+%=====================================================================
+Condición colineal: $\Delta k=0\iff n_1\omega_1+n_2\omega_2=n_3\omega_3$ (2.3.3), con $\omega_1+\omega_2=\omega_3$.
+De aquí sale (2.3.7): $n_3-n_2=(n_1-n_2)\dfrac{\omega_1}{\omega_3}$. Con $\omega_1\le\omega_2<\omega_3$ y \textbf{dispersión normal} ($n_3>n_2\ge n_1$), el lado izquierdo es $>0$ y el derecho $\le0$: \textbf{imposible}. En SHG haría falta $n(\omega)=n(2\omega)$.
+Hay dos salidas: dispersión anómala, cerca de una absorción, que es poco práctica; o \textbf{birrefringencia}, el método usual. Los cristales cúbicos (GaAs) no son birrefringentes y no admiten ajuste de fase por birrefringencia.
+
+\subsection{Tipos de ajuste (Tabla 2.3.2)}
+Regla: la onda de \textbf{mayor} frecuencia va polarizada en la dirección de \textbf{menor} índice (la extraordinaria en un uniaxial negativo).
+\textbf{Tipo I}: las dos ondas de menor frecuencia con la misma polarización. \textbf{Tipo II}: con polarizaciones ortogonales.
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & Uniaxial positivo ($n_e>n_o$) & Uniaxial negativo ($n_e<n_o$)\\\midrule
+Tipo I & $n_3^o\omega_3=n_1^e\omega_1+n_2^e\omega_2$ & $n_3^e\omega_3=n_1^o\omega_1+n_2^o\omega_2$\\
+Tipo II & $n_3^o\omega_3=n_1^o\omega_1+n_2^e\omega_2$ & $n_3^e\omega_3=n_1^e\omega_1+n_2^o\omega_2$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Sintonía por ángulo}
+Onda o: polarizada $\perp$ al plano ($\mathbf k$, eje óptico), con índice $n_o$. Onda e: polarizada en ese plano, con
+$$\frac{1}{n_e(\theta)^2}=\frac{\sin^2\theta}{\bar n_e^2}+\frac{\cos^2\theta}{n_o^2}\qquad(2.3.8)$$
+donde $\bar n_e$ es el valor principal; $n_e(0)=n_o$ y $n_e(90^\circ)=\bar n_e$. Es lo mismo que Saleh (6.3-15).
+\begin{clave}
+SHG tipo I en uniaxial negativo (fundamental o, armónico e), con $n_e(2\omega,\theta)=n_o(\omega)$:
+$$\sin^2\theta=\frac{\dfrac{1}{n_o(\omega)^2}-\dfrac{1}{n_o(2\omega)^2}}{\dfrac{1}{\bar n_e(2\omega)^2}-\dfrac{1}{n_o(2\omega)^2}}\qquad(2.3.11)$$
+Si el lado derecho es $>1$, no hay solución: birrefringencia insuficiente o dispersión muy grande.
+Ej.: BBO 1064$\to$532 nm, $\theta\approx22.9^\circ$ (taller, Prob.~24).
+\end{clave}
+\textbf{Walk-off}: para $\theta\neq0,90^\circ$ la onda e tiene $\mathbf S\not\parallel\mathbf k$ y los haces o y e se separan, lo que limita el traslape. \textbf{Sintonía por temperatura} (ajuste \emph{no crítico}, $\theta=90^\circ$, sin walk-off): se varía $T$ porque la birrefringencia depende de $T$ (LiNbO$_3$).
+
+%=====================================================================
+\section{Cuasi-ajuste de fase (QPM) (Boyd §2.4)}
+%=====================================================================
+Se usa cuando no hay birrefringencia (GaAs), cuando no alcanza (longitudes de onda cortas) o cuando se quiere aprovechar $d_{33}$, que obliga a que todas las ondas tengan la misma polarización. La idea es invertir el eje $c$ cada $L_{\rm coh}$, de modo que justo cuando la amplitud iba a empezar a bajar cambia el signo de $d$ y sigue creciendo (Fig.~2.4.2). Es el caso del PPLN, que se fabrica con \emph{poling} eléctrico a unos 21 kV/mm.
+\begin{clave}
+$$d(z)=d_{\rm eff}\,\mathrm{sign}[\cos(2\pi z/\Lambda)]=d_{\rm eff}\sum_mG_me^{ik_mz},\quad k_m=\frac{2\pi m}{\Lambda},\quad G_m=\frac{2}{m\pi}\sin\frac{m\pi}{2}\qquad(2.4.1\text{–}3)$$
+Ecuaciones acopladas idénticas a las de §5, con $d_{\rm eff}\to d_Q=d_{\rm eff}G_m$ y $\Delta k\to\Delta k_Q$.
+Primer orden: $\Delta k_Q=k_1+k_2-k_3-\dfrac{2\pi}{\Lambda}$, $d_Q=\dfrac{2}{\pi}d_{\rm eff}$ (2.4.7), y
+$$\boxed{\Lambda=2L_{\rm coh}=\frac{2\pi}{k_1+k_2-k_3}}\qquad(2.4.8)\qquad\text{(aquí } L_{\rm coh}=\pi/\Delta k\text{)}$$
+Ej.: SHG de 1.06 µm en LiNbO$_3$: $L_{\rm coh}=3.4$ µm, así que $\Lambda=6.8$ µm.
+\end{clave}
+\ojo{el signo de $k_m$ en (2.4.6) es convencional: se elige el armónico $m=\pm1$ que cancela $\Delta k$. El cuaderno escribe $\Delta k_Q=k_1+k_2-k_3+k_m$. La eficiencia baja en un factor $(2/\pi)^2\approx0.41$ respecto al ajuste perfecto con el mismo $d_{\rm eff}$, pero $d_{33}$ suele ser mucho mayor y compensa.}
+
+%=====================================================================
+\section{Relaciones de Manley–Rowe (Boyd §2.5)}
+%=====================================================================
+Con $\frac{dI_i}{dz}=2n_i\epsilon_0c\left(A_i^*\frac{dA_i}{dz}+\cc\right)$ y las ecuaciones acopladas:
+$$\frac{dI_1}{dz}=-8\epsilon_0d_{\rm eff}\omega_1\,\mathrm{Im}\big(A_3A_1^*A_2^*e^{-i\Delta kz}\big),\quad \frac{dI_2}{dz}=(\text{igual con }\omega_2),\quad \frac{dI_3}{dz}=+8\epsilon_0d_{\rm eff}\omega_3\,\mathrm{Im}(\cdots)\qquad(2.5.3)$$
+\begin{clave}
+Potencia total conservada: $\dfrac{d}{dz}(I_1+I_2+I_3)\propto(\omega_1+\omega_2-\omega_3)=0$.
+$$\frac{d}{dz}\Big(\frac{I_1}{\omega_1}\Big)=\frac{d}{dz}\Big(\frac{I_2}{\omega_2}\Big)=-\frac{d}{dz}\Big(\frac{I_3}{\omega_3}\Big)\qquad(2.5.6)$$
+Invariantes: $M_1=\frac{I_2}{\omega_2}+\frac{I_3}{\omega_3}$, $M_2=\frac{I_1}{\omega_1}+\frac{I_3}{\omega_3}$, $M_3=\frac{I_1}{\omega_1}-\frac{I_2}{\omega_2}$ (2.5.8).
+\end{clave}
+\begin{idea}
+$I/\hbar\omega$ es un flujo de fotones. Por cada fotón $\omega_3$ destruido se crea uno $\omega_1$ y uno $\omega_2$, y viceversa. La dirección del flujo de energía la decide la \textbf{fase relativa} $\mathrm{Im}(A_3A_1^*A_2^*e^{-i\Delta kz})$.
+\end{idea}
+
+%=====================================================================
+\section{Suma de frecuencias con bomba intensa (Boyd §2.6)}
+%=====================================================================
+Caso de conversión ascendente: $\omega_2$ intensa ($A_2\approx$ cte.), $\omega_1$ débil y $A_3(0)=0$.
+$$\frac{dA_1}{dz}=K_1A_3e^{-i\Delta kz},\quad \frac{dA_3}{dz}=K_3A_1e^{i\Delta kz},\quad K_1=\frac{2i\omega_1^2d_{\rm eff}}{k_1c^2}A_2^*,\quad K_3=\frac{2i\omega_3^2d_{\rm eff}}{k_3c^2}A_2\qquad(2.6.1\text{–}2)$$
+\begin{clave}
+\textbf{$\Delta k=0$}: $A_1''=-\kappa^2A_1$, con $\kappa^2=-K_1K_3=\dfrac{4\omega_1^2\omega_3^2d_{\rm eff}^2|A_2|^2}{k_1k_3c^4}>0$:
+$$A_1(z)=A_1(0)\cos\kappa z,\qquad A_3(z)=i\Big(\frac{n_1\omega_3}{n_3\omega_1}\Big)^{1/2}A_1(0)\sin\kappa z\,e^{i\phi_2}\qquad(2.6.7\text{–}9)$$
+La energía oscila entre $\omega_1$ y $\omega_3$: hay conversión completa en $\kappa z=\pi/2$ y después regresa (Fig.~2.6.2).
+\textbf{$\Delta k\neq0$}: $g=\sqrt{\kappa^2+\tfrac14\Delta k^2}$ (2.6.19),
+$$A_3(z)=\frac{K_3}{g}A_1(0)\sin gz\,e^{i\Delta kz/2},\qquad |A_3|^2=|A_1(0)|^2\frac{|K_3|^2}{g^2}\sin^2gz\qquad(2.6.24\text{–}25)$$
+Con desajuste las oscilaciones son más rápidas y de menor amplitud.
+\end{clave}
+
+%=====================================================================
+\section{Generación de segundo armónico con agotamiento (Boyd §2.7)}
+%=====================================================================
+Con $\omega_2=2\omega_1$, las fuentes son $P_1=4\epsilon_0d_{\rm eff}A_2A_1^*e^{i(k_2-k_1)z}$ y $P_2=2\epsilon_0d_{\rm eff}A_1^2e^{2ik_1z}$ (2.7.8–9). Los factores de degeneración son distintos: 4 frente a 2.
+\begin{clave}
+$$\frac{dA_1}{dz}=\frac{2i\omega_1^2d_{\rm eff}}{k_1c^2}A_2A_1^*e^{-i\Delta kz},\qquad \frac{dA_2}{dz}=\frac{i\omega_2^2d_{\rm eff}}{k_2c^2}A_1^2e^{i\Delta kz},\qquad \Delta k=2k_1-k_2\qquad(2.7.10\text{–}12)$$
+Variables normalizadas: $A_j=\big(\frac{I}{2n_j\epsilon_0c}\big)^{1/2}u_je^{i\phi_j}$, con $u_1^2+u_2^2=1$ por Manley–Rowe; $\zeta=z/l$, $\theta=2\phi_1-\phi_2+\Delta kz$, $\Delta s=\Delta k\,l$:
+$$\frac{du_1}{d\zeta}=u_1u_2\sin\theta,\qquad \frac{du_2}{d\zeta}=-u_1^2\sin\theta,\qquad \frac{d\theta}{d\zeta}=\Delta s+\frac{\cos\theta}{\sin\theta}\frac{d}{d\zeta}\ln(u_1^2u_2)\qquad(2.7.22\text{–}24)$$
+\textbf{$\Delta s=0$}: $u_1^2u_2\cos\theta=\Gamma$ es constante. Si no incide SH, $\Gamma=0$ y $\cos\theta=0$ (con $\sin\theta=-1$):
+$$\boxed{u_2(\zeta)=\tanh\zeta,\qquad u_1(\zeta)=\mathrm{sech}\,\zeta},\qquad l=\frac{(n_1n_2)^{1/2}c}{2\omega_1d_{\rm eff}|A_1(0)|}\qquad(2.7.36\text{–}38)$$
+Eficiencia: $\eta=u_2^2(L)/u_1^2(0)=\tanh^2(L/l)$ (2.7.43). Para $L\ll l$, $\eta\approx(L/l)^2$, que es el régimen no agotado ($\propto I_1L^2$).
+\end{clave}
+\textbf{Desajuste} $\Delta s\neq0$ (Fig.~2.7.4, $\Delta s=0,2,10,25$): la conversión ya no satura en 1, sino que oscila más rápido y con menor amplitud. Al crecer $\Delta s$ la eficiencia cae.
+\textbf{Estimación numérica} (láser CW, enfoque óptimo $b=L$): $\zeta=L/l=\Big(\dfrac{16\pi^2d_{\rm eff}^2LP}{\epsilon_0cn_1n_2\lambda_1^3}\Big)^{1/2}$ (2.7.42). Con $d_{\rm eff}=4$ pm/V, $L=1$ cm, $P=1$ W, $\lambda=0.5$ µm y $n=2$ sale $\zeta=0.14$ y $\eta\approx2$\,\%.
+\begin{idea}
+Con ajuste perfecto y sin SH inicial, todo el fundamental termina en el armónico; no hay retorno de energía porque la fase relativa queda fija en $\theta=-\pi/2$. Esto contrasta con SFG con bomba fija (§9), donde la energía sí oscila.
+\end{idea}
+
+%=====================================================================
+\section{Diferencia de frecuencias y amplificación paramétrica (Boyd §2.8)}
+%=====================================================================
+Entran $\omega_3$ intensa ($A_3$ cte.) y $\omega_1$, y se genera $\omega_2=\omega_3-\omega_1$, con $A_2(0)=0$.
+$$\frac{dA_1}{dz}=\frac{2i\omega_1^2d_{\rm eff}}{k_1c^2}A_3A_2^*e^{i\Delta kz},\qquad \frac{dA_2}{dz}=\frac{2i\omega_2^2d_{\rm eff}}{k_2c^2}A_3A_1^*e^{i\Delta kz},\qquad \Delta k=k_3-k_1-k_2\qquad(2.8.1\text{–}2)$$
+\ojo{aquí $\Delta k$ tiene el signo \textbf{opuesto} al de SFG.}
+\begin{clave}
+$\Delta k=0$: $A_2''=+\kappa^2A_2$, con $\kappa^2=\dfrac{4d_{\rm eff}^2\omega_1^2\omega_2^2}{k_1k_2c^4}|A_3|^2$ (2.8.4):
+$$A_1(z)=A_1(0)\cosh\kappa z,\qquad A_2(z)=i\Big(\frac{n_1\omega_2}{n_2\omega_1}\Big)^{1/2}\frac{A_3}{|A_3|}A_1^*(0)\sinh\kappa z\qquad(2.8.7\text{–}8)$$
+Las dos ondas crecen \textbf{exponencialmente}, como $e^{\kappa z}$ para $\kappa z\gg1$. Es la amplificación paramétrica: la señal $\omega_1$ se amplifica y conserva su fase, y se genera el \emph{idler} $\omega_2$.
+$\Delta k\neq0$: $g=[\kappa_1\kappa_2^*-(\Delta k/2)^2]^{1/2}$, $\kappa_i=\dfrac{2i\omega_i^2d_{\rm eff}A_3}{k_ic^2}$, y
+$A_1(z)=\big[A_1(0)(\cosh gz-\frac{i\Delta k}{2g}\sinh gz)+\frac{\kappa_1}{g}A_2^*(0)\sinh gz\big]e^{i\Delta kz/2}$ (2.9.2a); $A_2$ es análogo.
+\end{clave}
+\begin{idea}
+Comparación: en SFG el término es $\propto A_1$ y aparece $-\kappa^2$, que da oscilación; en DFG es $\propto A_1^*$ y aparece $+\kappa^2$, que da crecimiento. Cada fotón $\omega_2$ creado estimula la creación de otro $\omega_1$ y viceversa. Sin semilla, el proceso arranca del ruido cuántico (fluorescencia paramétrica).
+\end{idea}
+
+%=====================================================================
+\section{Oscilador paramétrico óptico (OPO) (Boyd §2.9)}
+%=====================================================================
+Es el cristal de DFG dentro de una cavidad con reflectividades $R_1,R_2$. Bombeo $\omega_p=\omega_3$, señal $\omega_s=\omega_1$, idler $\omega_i=\omega_2=\omega_p-\omega_s$. \textbf{DRO} (doblemente resonante): $R_1$ y $R_2$ altas. \textbf{SRO} (simplemente resonante): solo una de las dos es alta.
+\begin{clave}
+\textbf{Umbral}: ganancia fraccional por paso = pérdida fraccional por paso. Exigiendo que los campos se repitan tras una vuelta:
+$$\cosh gL=1+\frac{l_1l_2}{2-l_1-l_2},\qquad l_i=1-R_ie^{-\alpha_iL}\ \ \text{(pérdida de amplitud por paso)}\qquad(2.9.8)$$
+DRO ($l_1,l_2\ll1$, $\cosh gL\approx1+\frac12g^2L^2$): $\boxed{g^2L^2=l_1l_2}$ (2.9.9). Con $R_1=R_2=R$: $gL=1-R$ (2.9.6).
+SRO ($l_2=1$, $l_1\ll1$): $\boxed{g^2L^2=2l_1}$ (2.9.10). Su umbral es mayor por un factor $(2/l_2)^{1/2}$, pero es más estable.
+Con $\Delta k\neq0$: $g\to g\,\mathrm{sinc}(\Delta kL/2)$ (cuaderno, p.~45).
+\end{clave}
+\textbf{Sintonía}: cualquier $\omega_s<\omega_p$ cumple la conservación de energía; la salida la fija $\Delta k=0$, por ángulo o por temperatura.
+El SRO oscila en el modo de cavidad más cercano al pico de ganancia. El DRO oscila donde coinciden un modo de señal y uno de idler, y es inestable (Fig.~2.9.3). Espaciado de modos en una cavidad dispersiva: $\Delta\nu_c=c/(2n^{(g)}L_c)$, con $n^{(g)}=n+\nu\,dn/d\nu$.
+
+%=====================================================================
+\section{Interacciones no lineales con haces gaussianos (Boyd §2.10)}
+%=====================================================================
+\subsection{Ecuación paraxial con fuente}
+Con $\tilde{\mathbf E}_n=\mathbf A_n(\mathbf r)e^{i(k_nz-\omega_nt)}+\cc$, $\tilde{\mathbf P}_n=\mathbf p_n(\mathbf r)e^{i(k_n'z-\omega_nt)}+\cc$, $\nabla^2=\partial_z^2+\nabla_T^2$, y despreciando $\partial_z^2A$:
+\begin{clave}
+$$2ik_n\frac{\partial\mathbf A_n}{\partial z}+\nabla_T^2\mathbf A_n=-\frac{\omega_n^2}{\epsilon_0c^2}\mathbf p_ne^{i\Delta kz},\qquad \Delta k=k_n'-k_n\qquad(2.10.3)$$
+\end{clave}
+\subsection{Haz gaussiano en la notación de Boyd}
+$A(r,z)=\mathcal A\frac{w_0}{w(z)}e^{-r^2/w^2}e^{ikr^2/2R}e^{i\Phi(z)}$, con
+$w(z)=w_0[1+(\lambda z/\pi w_0^2)^2]^{1/2}$, $R=z[1+(\pi w_0^2/\lambda z)^2]$ y $\Phi(z)=-\tan^{-1}(\lambda z/\pi w_0^2)$ (2.10.4). Aquí $\lambda=\lambda_0/n$ y $w$ es el radio a $1/e$ del \emph{campo}, igual que el $W$ de Saleh.
+\begin{clave}
+Forma compacta (2.10.5):
+$$A(r,z)=\dfrac{\mathcal A}{1+i\zeta}\exp\!\Big[-\dfrac{r^2}{w_0^2(1+i\zeta)}\Big],\qquad \zeta=\dfrac{2z}{b},$$ con $b=kw_0^2=2\pi w_0^2/\lambda=2z_0$ (parámetro confocal).
+Potencia: $\mathcal P=n\epsilon_0c\pi w_0^2|\mathcal A|^2$ (2.10.6). Divergencia: $\theta=\lambda/\pi w_0$.
+\end{clave}
+\ojo{el signo de la fase de Gouy ($\Phi=-\tan^{-1}$ en Boyd, $+\zeta$ en Saleh) cambia con la convención $e^{-i\omega t}$ frente a $e^{j\omega t}$. La física es la misma: un desfase total de $\pi$ al cruzar el foco.}
+
+\subsection{Generación del armónico $q$ con un haz enfocado}
+Fuente $p_q=\epsilon_0\chi^{(q)}A_1^q$, con $\chi^{(q)}=\chi^{(q)}(q\omega=\omega+\cdots+\omega)$ y $\Delta k=qk_1-k_q$. Prueba: $A_q=\frac{\mathcal A_q(z)}{1+i\zeta}e^{-qr^2/w_0^2(1+i\zeta)}$, que tiene el \textbf{mismo $b$}, una cintura $\sqrt q$ veces menor y una divergencia $\sqrt q$ veces menor.
+\begin{clave}
+$$\mathcal A_q(z)=\frac{iq\omega}{2n_qc}\chi^{(q)}\mathcal A_1^q\,J_q(\Delta k,z_0,z),\qquad J_q=\int_{z_0}^{z}\frac{e^{i\Delta kz'}dz'}{(1+2iz'/b)^{q-1}}\qquad(2.10.11)$$
+Onda plana ($b\gg|z_0|,|z|$): $J_q=\frac{e^{i\Delta kz}-e^{i\Delta kz_0}}{i\Delta k}$, $|J_q|^2=L^2\mathrm{sinc}^2(\Delta kL/2)$.
+Enfoque fuerte ($b\ll|z_0|,|z|$): $J_q=0$ si $\Delta k\le0$; $J_q=\dfrac b2\dfrac{2\pi}{(q-2)!}\Big(\dfrac{b\Delta k}{2}\Big)^{q-2}e^{-b\Delta k/2}$ si $\Delta k>0$ (2.10.13).
+\end{clave}
+\begin{idea}
+Con enfoque fuerte, la THG \textbf{se anula} con $\Delta k=0$ y es máxima con $b\Delta k=2$, es decir, con desajuste positivo. La causa es la fase de Gouy: la polarización adquiere $q$ veces el desfase del fundamental y solo $\Delta k>0$ lo compensa. Para SHG óptima (Boyd–Kleinman): cintura en el centro, $L/b=2.84$, $\Delta k=3.2/L$, y $\mathcal P_{2\omega}\propto L$, no $L^2$.
+\end{idea}
+
+%=====================================================================
+\section{$\chi^{(3)}$ en materiales isótropos (cuaderno p.~47; Boyd §1.5, §4.2)}
+%=====================================================================
+\begin{clave}
+$$\chi^{(3)}_{ijkl}=\chi_{1122}\delta_{ij}\delta_{kl}+\chi_{1212}\delta_{ik}\delta_{jl}+\chi_{1221}\delta_{il}\delta_{jk},\qquad \chi_{1111}=\chi_{1122}+\chi_{1212}+\chi_{1221}$$
+\textbf{Caso 1, THG} $\chi^{(3)}(3\omega=\omega+\omega+\omega)$: los tres campos son idénticos, así que por permutación intrínseca $\chi_{1122}=\chi_{1212}=\chi_{1221}$ y
+$\chi_{ijkl}(3\omega)=\chi_{1122}(3\omega)[\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}]$.
+\textbf{Caso 2, índice no lineal} $\chi^{(3)}(\omega=\omega+\omega-\omega)$: solo los dos primeros campos son iguales, así que $\chi_{1122}=\chi_{1212}$ y
+$\chi_{ijkl}(\omega)=\chi_{1122}[\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}]+\chi_{1221}\delta_{il}\delta_{jk}$.
+\end{clave}
+Forma vectorial (Maker–Terhune): $\mathbf P^{(3)}(\omega)=\epsilon_0A(\mathbf E\cdot\mathbf E^*)\mathbf E+\tfrac12\epsilon_0B(\mathbf E\cdot\mathbf E)\mathbf E^*$, con $A=6\chi_{1122}$ y $B=6\chi_{1221}$ (4.2.10). Para luz lineal $\mathbf P=\epsilon_0(A+\frac B2)|E|^2\mathbf E$; para circular ($\mathbf E\cdot\mathbf E=0$) $\mathbf P=\epsilon_0A|E|^2\mathbf E$. Por tanto $\delta n_{\rm circ}/\delta n_{\rm lin}=A/(A+B/2)$: vale 2/3 para la respuesta electrónica ($B/A=1$) y 1/4 para la orientación molecular ($B/A=6$).
+
+%=====================================================================
+\section{Índice de refracción dependiente de la intensidad (Boyd §4.1)}
+%=====================================================================
+\begin{clave}
+$P^{NL}(\omega)=3\epsilon_0\chi^{(3)}|E(\omega)|^2E(\omega)$ $\Rightarrow$ $\chi_{\rm eff}=\chi^{(1)}+3\chi^{(3)}|E|^2$, $n^2=1+\chi_{\rm eff}$.
+Con $n=n_0+2\bar n_2|E|^2$: $(n_0+2\bar n_2|E|^2)^2\approx n_0^2+4n_0\bar n_2|E|^2=1+\chi^{(1)}+3\chi^{(3)}|E|^2$, de donde
+$$n_0^2=1+\chi^{(1)},\qquad \bar n_2=\frac{3\chi^{(3)}}{4n_0}\ (4.1.11),\qquad n=n_0+\bar n_2\langle\tilde E^2\rangle=n_0+2\bar n_2|E|^2$$
+Con $I=2n_0\epsilon_0c|E|^2$: $n=n_0+n_2I$, $n_2=\dfrac{\bar n_2}{n_0\epsilon_0c}=\dfrac{3\chi^{(3)}}{4n_0^2\epsilon_0c}$ (4.1.19); numéricamente $n_2[\mathrm{m^2/W}]=283\,\chi^{(3)}[\mathrm{m^2/V^2}]/n_0^2$.
+\textbf{Onda débil en presencia de una fuerte} (otra frecuencia o dirección): $P^{NL}(\omega')=6\epsilon_0\chi^{(3)}|E(\omega)|^2E(\omega')$, así que $\bar n_2^{\rm (cross)}=\dfrac{3\chi^{(3)}}{2n_0}=2\bar n_2$ (4.1.14). La onda débil ve el doble: es la XPM.
+\end{clave}
+\textbf{Mecanismos} (Tabla 4.1.1, valores típicos):
+\begin{center}\small
+\begin{tabular}{lccc}
+\toprule
+Mecanismo & $n_2$ (cm²/W) & $\chi^{(3)}_{1111}$ (m²/V²) & tiempo de respuesta (s)\\\midrule
+Polarización electrónica & $10^{-16}$ & $10^{-22}$ & $10^{-15}$\\
+Orientación molecular & $10^{-14}$ & $10^{-20}$ & $10^{-12}$\\
+Electrostricción & $10^{-14}$ & $10^{-20}$ & $10^{-9}$\\
+Absorción atómica saturada & $10^{-10}$ & $10^{-16}$ & $10^{-8}$\\
+Efectos térmicos & $10^{-6}$ & $10^{-12}$ & $10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Valores de la Tabla 4.1.2 ($n_2$ en cm²/W): sílice fundida $3.2\times10^{-16}$ ($\chi^{(3)}=2.5\times10^{-22}$ m²/V²); BK-7 $3.4\times10^{-16}$; GaAs $3.3\times10^{-13}$; Si $2.7\times10^{-14}$; CS$_2$ $\approx3\times10^{-14}$, con el que 1 MW/cm² da $\Delta n=3\times10^{-8}$. Conversión: 1 cm²/W $=10^{-4}$ m²/W.
+
+%=====================================================================
+\section{Autoenfoque y autoatrapamiento (Boyd §7.1)}
+%=====================================================================
+Con $n_2>0$ el índice es mayor en el centro del haz y el medio actúa como \textbf{lente positiva}. \textbf{Autoatrapamiento}: el autoenfoque compensa exactamente la difracción y el diámetro se mantiene constante. \textbf{Ruptura en filamentos}: si $P\gg P_{\rm cr}$, el haz se divide en filamentos de unos $P_{\rm cr}$ cada uno.
+\begin{clave}
+\textbf{Potencia crítica} (7.1.1), (7.1.10):
+$$P_{\rm cr}=\frac{\pi(0.61)^2\lambda_0^2}{8n_0n_2}\approx\frac{\lambda_0^2}{8n_0n_2}$$
+\textbf{Ángulo y distancia de autoenfoque} (Fermat, sin difracción): $(n_0+n_2I)z_{\rm sf}=n_0z_{\rm sf}/\cos\theta_{\rm sf}$ (7.1.2). Con $\cos\theta\approx1-\theta^2/2$:
+$$\theta_{\rm sf}=\sqrt{2n_2I/n_0},\qquad z_{\rm sf}=\frac{w_0}{\theta_{\rm sf}}=w_0\sqrt{\frac{n_0}{2n_2I}}=\frac{2n_0w_0^2}{\lambda_0}\frac{1}{\sqrt{P/P_{\rm cr}}}\quad(P\gg P_{\rm cr})\qquad(7.1.3\text{–}4)$$
+\textbf{Con difracción}: $\theta_{\rm dif}=0.61\lambda_0/(n_0d)$ (7.1.5), con $d$ el diámetro; $\theta=(\theta_{\rm sf}^2-\theta_{\rm dif}^2)^{1/2}$ y
+$$z_{\rm sf}=\frac{2n_0w_0^2}{\lambda_0}\frac{1}{\sqrt{P/P_{\rm cr}-1}}\qquad(7.1.6)$$
+\textbf{Autoatrapamiento}: $\theta_{\rm dif}=\theta_{\rm sf}$, que da $I=\dfrac{(0.61)^2\lambda_0^2}{2n_2n_0d^2}$ (7.1.9) y, con $P=\frac\pi4d^2I$, $P=P_{\rm cr}$. Vale para cualquier $d$: lo que importa es la potencia, no la intensidad.
+\end{clave}
+Otra deducción (Chiao): la región iluminada es una guía de índice $n_0+\delta n$. Hay reflexión total si $\theta_{\rm dif}\le\theta_0=(2\delta n/n_0)^{1/2}$, lo que lleva a la misma $P_{\rm cr}$ (7.1.11–15).
+Números: CS$_2$ ($n_2=3.2\times10^{-18}$ m²/W, $n_0=1.7$, 1 µm) da $P_{\rm cr}=27$ kW. Cristales y vidrios tienen $P_{\rm cr}\approx0.2$–2 MW. Un pulso de 10 mJ y 10 ns ($\sim1$ MW) con $w_0=100$ µm en CS$_2$ da $z_{\rm sf}\approx1$ cm.
+
+\subsection{Teoría: solitón espacial (1D)}
+\begin{clave}
+Ecuación paraxial con fuente $p_{NL}=3\epsilon_0\chi^{(3)}|A|^2A$:
+$$2ik_0\frac{\partial A}{\partial z}+\frac{\partial^2A}{\partial x^2}=-3\chi^{(3)}\frac{\omega^2}{c^2}|A|^2A\qquad(7.1.18)$$
+Solución: $A(x,z)=A_0\,\mathrm{sech}(x/x_0)\,e^{i\gamma z}$, con $x_0=\dfrac{1}{k_0}\sqrt{\dfrac{n_0}{2\bar n_2|A_0|^2}}$ y $\gamma=\dfrac{k_0\bar n_2|A_0|^2}{n_0}$ (7.1.19–21).
+Se verifica con $\mathrm{sech}''=\mathrm{sech}-2\,\mathrm{sech}^3$ y $k_0=n_0\omega/c$.
+\end{clave}
+En 2D no hay solución analítica, y los solitones son inestables en un medio Kerr puro (colapso); en un medio saturable sí son estables. Es la misma estructura de la ecuación de Schrödinger no lineal que dará los solitones temporales en fibras (temas 7–9).
+
+%=====================================================================
+\section{Conjugación de fase óptica (Boyd §7.2)}
+%=====================================================================
+Señal $\tilde{\mathbf E}_s=\mathbf E_s(\mathbf r)e^{-i\omega t}+\cc$, con $\mathbf E_s=\hat{\boldsymbol\epsilon}_sA_se^{i\mathbf k_s\cdot\mathbf r}$. Onda conjugada: $\tilde{\mathbf E}_c=r\,\mathbf E_s^*(\mathbf r)e^{-i\omega t}+\cc=r\,\tilde{\mathbf E}_s(\mathbf r,-t)$ (7.2.2), (7.2.5), un frente de onda \emph{invertido en el tiempo}.
+Un espejo conjugador de fase (PCM) ideal hace tres cosas: $\hat{\boldsymbol\epsilon}\to\hat{\boldsymbol\epsilon}^*$ (la circular derecha sigue siendo derecha), $A\to A^*$ (invierte el frente) y $\mathbf k\to-\mathbf k$ (cada rayo vuelve sobre sí mismo).
+\textbf{Corrección de aberraciones} (doble paso): si $A$ cumple la ecuación paraxial en un medio con $\epsilon(\mathbf r)$ real, su conjugada $A^*e^{-ikz}$ también la cumple, pero viaja en $-z$ (7.2.9–11). Si la onda que regresa es la conjugada en un plano, lo es en todos, y la aberración se deshace al volver a atravesar el medio.
+
+\subsection{Conjugación por mezcla degenerada de cuatro ondas (DFWM)}
+Dos bombeos contrapropagantes $A_1$, $A_2$ ($\mathbf k_1+\mathbf k_2=0$), una señal $A_3$ y la conjugada $A_4$, todos de la misma $\omega$, en un medio $\chi^{(3)}$ de longitud $L$:
+$$P^{NL}=6\epsilon_0\chi^{(3)}E_1E_2E_3^*=6\epsilon_0\chi^{(3)}A_1A_2A_3^*e^{i(\mathbf k_1+\mathbf k_2-\mathbf k_3)\cdot\mathbf r}\ \Rightarrow\ \mathbf k_4=-\mathbf k_3\qquad(7.2.13\text{–}16)$$
+\begin{clave}
+Con bombeos iguales y $A_{3,4}=A'_{3,4}e^{\pm i\kappa_3z}$:
+$$\frac{dA_3'}{dz}=i\kappa A_4'^*,\qquad \frac{dA_4'}{dz}=-i\kappa A_3'^*,\qquad \kappa=\frac{3\omega}{nc}\chi^{(3)}A_1A_2\qquad(7.2.29\text{–}31)$$
+Con $A_4'(L)=0$: $A_4'(0)=\dfrac{i\kappa}{|\kappa|}\tan(|\kappa|L)\,A_3'^*(0)$ y $A_3'^*(L)=\dfrac{A_3'^*(0)}{\cos|\kappa|L}$ (7.2.37).
+$$\boxed{R=\frac{|A_4(0)|^2}{|A_3(0)|^2}=\tan^2(|\kappa|L)}$$
+$R$ puede superar el 100\,\% porque los bombeos aportan la energía, y diverge en $|\kappa|L=\pi/2$ (oscilación). El proceso está en ajuste de fase \textbf{automáticamente}, porque $\mathbf k_1+\mathbf k_2=\mathbf k_3+\mathbf k_4=0$.
+\end{clave}
+\begin{idea}
+Visión de rejilla: la señal interfiere con un bombeo y escribe una rejilla de índice (por $n_2$); el otro bombeo se difracta en ella y forma la conjugada. Es holografía en tiempo real (Saleh §21.3E). La amplitud generada es $\propto A_3^*$ porque en $P^{NL}$ la señal entra conjugada.
+\end{idea}
+
+%=====================================================================
+\section{Propagación de pulsos: ecuación de la envolvente $A(z,t)$ (Boyd §7.5; Saleh §5.6, §22.3)}
+%=====================================================================
+Objetivo: hallar la ecuación que da la distribución de amplitud del pulso en el tiempo, $\tilde A(z,\tau)$, a medida que se propaga en $z$. Se incluyen la dispersión (GVD) y el efecto Kerr (SPM). Convención de Boyd.
+
+\subsection{Paso 1: separar portadora y envolvente}
+$$\tilde E(z,t)=\tilde A(z,t)\,e^{i(k_0z-\omega_0t)}+\cc,\qquad k_0=n_{\rm lin}(\omega_0)\frac{\omega_0}{c}\qquad(7.5.10)$$
+Supuestos: $\tilde A$ varía lentamente frente a la portadora, tanto en $t$ (pulso de muchos ciclos, $\Delta\omega\ll\omega_0$) como en $z$ (cambia poco en una $\lambda$); onda plana; polarización fija.
+
+\subsection{Paso 2: ecuación de onda en el dominio de la frecuencia}
+Partimos de $\dfrac{\partial^2\tilde E}{\partial z^2}-\dfrac{1}{\epsilon_0c^2}\dfrac{\partial^2\tilde D}{\partial t^2}=0$ (7.5.11), con $\tilde D$ total, lineal más no lineal. Como el medio es dispersivo, $\tilde D(t)$ no es proporcional a $\tilde E(t)$, pero sí lo es cada componente de Fourier:
+$$\tilde E(z,t)=\int E(z,\omega)e^{-i\omega t}\frac{d\omega}{2\pi},\qquad D(z,\omega)=\epsilon_0\epsilon(\omega)E(z,\omega)\qquad(7.5.12\text{–}13)$$
+Sustituyendo, $\partial_t^2\to-\omega^2$ dentro de la integral, y para cada $\omega$:
+$$\frac{\partial^2E(z,\omega)}{\partial z^2}+\epsilon(\omega)\frac{\omega^2}{c^2}E(z,\omega)=0\ \Longrightarrow\ \frac{\partial^2E}{\partial z^2}+k(\omega)^2E=0,\qquad k(\omega)=\sqrt{\epsilon(\omega)}\,\frac{\omega}{c}\qquad(7.5.14),(7.5.18)$$
+$\epsilon(\omega)$ es la constante dieléctrica efectiva: contiene la dispersión lineal y la parte no lineal $\propto n_2I$.
+
+\subsection{Paso 3: espectro de la envolvente}
+Definimos $A(z,\omega')=\int\tilde A(z,t)e^{i\omega't}dt$ (7.5.15). Como el factor $e^{-i\omega_0t}$ desplaza el espectro,
+$$E(z,\omega)=A(z,\omega-\omega_0)e^{ik_0z}+A^*(z,-\omega-\omega_0)e^{-ik_0z}\simeq A(z,\omega-\omega_0)e^{ik_0z}\qquad(7.5.16)$$
+El término conjugado vive cerca de $-\omega_0$ y no se solapa con la banda cerca de $+\omega_0$.
+
+\subsection{Paso 4: aproximación de envolvente lenta en $z$}
+Sustituimos en (7.5.14): $\partial_z^2(Ae^{ik_0z})=(\partial_z^2A+2ik_0\partial_zA-k_0^2A)e^{ik_0z}$. Despreciando $\partial_z^2A$ frente a $2k_0\partial_zA$:
+$$2ik_0\frac{\partial A}{\partial z}+(k^2-k_0^2)A=0\qquad(7.5.17)$$
+Como $k\approx k_0$, $k^2-k_0^2=(k-k_0)(k+k_0)\simeq2k_0(k-k_0)$, y queda
+$$\frac{\partial A(z,\omega-\omega_0)}{\partial z}=i\,[k(\omega)-k_0]\,A(z,\omega-\omega_0)\qquad(7.5.19)$$
+\textbf{En el dominio de la frecuencia la propagación es exacta y simple}: cada componente solo acumula la fase $[k(\omega)-k_0]z$.
+
+\subsection{Paso 5: desarrollar $k(\omega)$ alrededor de $\omega_0$}
+\begin{clave}
+$$k(\omega)=k_0+\Delta k_{NL}+k_1(\omega-\omega_0)+\tfrac12k_2(\omega-\omega_0)^2+\cdots\qquad(7.5.20)$$
+$$k_1=\Big(\frac{dk}{d\omega}\Big)_{\omega_0}=\frac{1}{c}\Big[n+\omega\frac{dn}{d\omega}\Big]_{\omega_0}=\frac{1}{v_g},\qquad k_2=\Big(\frac{d^2k}{d\omega^2}\Big)_{\omega_0}=\frac{d}{d\omega}\Big(\frac1{v_g}\Big)=-\frac{1}{v_g^2}\frac{dv_g}{d\omega}\qquad(7.5.22\text{–}23)$$
+$$\Delta k_{NL}=\Delta n_{NL}\frac{\omega_0}{c}=n_2I\frac{\omega_0}{c},\qquad I=2n_0\epsilon_0c|\tilde A|^2\qquad(7.5.21)$$
+Equivalencias: $k_1=\beta_1=\beta'$; $k_2=\beta_2=\beta''$ (Agrawal, Saleh); $D_\nu=2\pi k_2$ (Saleh 5.6-4). $k_2>0$ es dispersión normal: el rojo va más rápido y sale adelante.
+\end{clave}
+Sustituyendo en (7.5.19):
+$$\frac{\partial A}{\partial z}-i\Delta k_{NL}A-ik_1(\omega-\omega_0)A-\tfrac{i}{2}k_2(\omega-\omega_0)^2A=0\qquad(7.5.24)$$
+
+\subsection{Paso 6: volver al dominio del tiempo}
+Multiplicamos por $e^{-i(\omega-\omega_0)t}$ e integramos en $\Omega=\omega-\omega_0$ (con $d\Omega/2\pi$). Como $\tilde A(z,t)=\int A(z,\Omega)e^{-i\Omega t}\frac{d\Omega}{2\pi}$, al derivar respecto a $t$ dentro de la integral se obtienen las reglas de sustitución
+\begin{clave}
+$$\Omega\ \longleftrightarrow\ i\frac{\partial}{\partial t},\qquad \Omega^2\ \longleftrightarrow\ -\frac{\partial^2}{\partial t^2}\qquad(7.5.25)$$
+porque $\partial_t e^{-i\Omega t}=-i\Omega e^{-i\Omega t}$ implica $\Omega e^{-i\Omega t}=i\partial_te^{-i\Omega t}$. Con Saleh ($e^{j\omega t}$) los signos cambian: $\Omega\leftrightarrow -j\partial_t$.
+\end{clave}
+$$\frac{\partial\tilde A}{\partial z}+k_1\frac{\partial\tilde A}{\partial t}+\frac{i}{2}k_2\frac{\partial^2\tilde A}{\partial t^2}-i\Delta k_{NL}\tilde A=0\qquad(7.5.26)$$
+Aquí tratamos $\Delta k_{NL}\propto|\tilde A(z,t)|^2$ como si fuera \emph{instantáneo}: suponemos que la respuesta Kerr es mucho más rápida que el pulso.
+
+\subsection{Paso 7: marco que viaja con el pulso (tiempo retardado)}
+Definimos $\tau=t-z/v_g=t-k_1z$ y $\tilde A_s(z,\tau)=\tilde A(z,t)$ (7.5.27–28). Por regla de la cadena:
+$$\frac{\partial\tilde A}{\partial z}=\frac{\partial\tilde A_s}{\partial z}-k_1\frac{\partial\tilde A_s}{\partial\tau},\qquad \frac{\partial\tilde A}{\partial t}=\frac{\partial\tilde A_s}{\partial\tau},\qquad \frac{\partial^2\tilde A}{\partial t^2}=\frac{\partial^2\tilde A_s}{\partial\tau^2}\qquad(7.5.29)$$
+El término $k_1\partial_t$ se cancela: el retardo de grupo desaparece del marco móvil. Con $\Delta k_{NL}=2n_0\epsilon_0n_2\omega_0|\tilde A_s|^2\equiv\gamma|\tilde A_s|^2$ (7.5.31):
+\begin{clave}
+\textbf{Ecuación no lineal de Schrödinger (NLSE)}:
+$$\boxed{\frac{\partial\tilde A_s}{\partial z}+\frac{i}{2}k_2\frac{\partial^2\tilde A_s}{\partial\tau^2}=i\gamma|\tilde A_s|^2\tilde A_s}\qquad(7.5.32)$$
+El segundo término es la GVD, que ensancha el pulso y le da chirp. El lado derecho es la SPM, que da una fase $\propto I(\tau)$ y ensancha el espectro.
+En fibras se normaliza a potencia, $|A|^2=P$, y entonces $\gamma=n_2\omega_0/(cA_{\rm eff})$ en W$^{-1}$m$^{-1}$ (Agrawal).
+\end{clave}
+
+\subsection{Casos límite que hay que saber resolver}
+\textbf{(a) Solo dispersión} ($\gamma=0$). En frecuencia (7.5.24) da $A(z,\Omega)=A(0,\Omega)\,e^{\frac{i}{2}k_2\Omega^2z}$: un filtro de fase pura en el que $|A(\Omega)|^2$ no cambia. En el tiempo: $\tilde A(z,\tau)=\mathcal F^{-1}\{e^{\frac i2k_2\Omega^2z}\mathcal F\{\tilde A(0,\tau)\}\}$. Así se programó en la Tarea 2.
+\begin{clave}
+Pulso gaussiano $\tilde A(0,\tau)=A_0e^{-\tau^2/2T_0^2}$. En frecuencia, $e^{-\Omega^2T_0^2/2}e^{\frac i2k_2\Omega^2z}=e^{-\Omega^2T_0^2(1-i\xi)/2}$, con $\xi=k_2z/T_0^2=z/L_D$. Al antitransformar:
+$$\tilde A(z,\tau)=\frac{A_0}{\sqrt{1-i\xi}}\exp\!\Big[-\frac{\tau^2}{2T_0^2(1-i\xi)}\Big],\qquad T(z)=T_0\sqrt{1+(z/L_D)^2},\qquad L_D=\frac{T_0^2}{|k_2|}$$
+La fase es cuadrática en $\tau$, es decir, hay un chirp lineal cuyo signo es el de $k_2$. En dispersión normal las frecuencias bajas quedan al frente. Saleh: $\tau_0=\sqrt2T_0$, $z_0=\pi\tau_0^2/|D_\nu|=L_D$, y la forma (Tarea 2) $\partial_zA=j\frac{D_\nu}{4\pi}\partial_t^2A$ es (7.5.32) con $\gamma=0$, $i\to-j$ y $k_2=D_\nu/2\pi$.
+\end{clave}
+\textbf{(b) Solo SPM} ($k_2=0$): $|\tilde A_s|$ no cambia y $\tilde A_s(z,\tau)=\tilde A_s(0,\tau)\,e^{i\gamma|\tilde A_s(0,\tau)|^2z}$. La fase no lineal es $\phi_{NL}=\gamma|A|^2z=n_2I\omega_0z/c$, y la frecuencia instantánea es $\omega(\tau)=\omega_0-\partial_\tau\phi_{NL}$, que da nuevas frecuencias: rojo en el frente y azul en la cola si $n_2>0$.
+\textbf{(c) Solitón temporal} (GVD y SPM se compensan; requiere $k_2\,n_2<0$, es decir, dispersión anómala en la sílice para $\lambda\gtrsim1.3$ µm):
+$$\tilde A_s=A_s^0\,\mathrm{sech}(\tau/\tau_0)\,e^{i\kappa z},\qquad |A_s^0|^2=\frac{-k_2}{\gamma\tau_0^2},\qquad \kappa=\frac{-k_2}{2\tau_0^2}=\tfrac12\gamma|A_s^0|^2\qquad(7.5.33)$$
+Se verifica con $\partial_\tau^2\mathrm{sech}=\tau_0^{-2}(\mathrm{sech}-2\,\mathrm{sech}^3)$: el término en $\mathrm{sech}$ fija $\kappa$ y el término en $\mathrm{sech}^3$ fija la amplitud. Es la misma ecuación que la del solitón espacial (§16), con $x\leftrightarrow\tau$ y difracción $\leftrightarrow$ dispersión.
+
+%=====================================================================
+\section{Pulso gaussiano en un medio dispersivo \emph{lineal}: la ecuación de la envolvente temporal y su solución (Saleh §22.3)}
+%=====================================================================
+Objetivo: obtener la ecuación lineal que gobierna la envolvente temporal $\mathcal A(z,t)$ cuando solo hay dispersión, sin efectos no lineales, y resolverla paso a paso para un pulso gaussiano. Usamos la \textbf{convención de Saleh}, que es la del curso (temas 1–3): $e^{+j2\pi\nu t}$, $\beta$ es el número de onda y
+$$\mathcal A(t)=\int A(f)\,e^{j2\pi ft}\,df,\qquad A(f)=\int\mathcal A(t)\,e^{-j2\pi ft}\,dt .$$
+
+\subsection{Paso 1: portadora y envolvente}
+Escribimos la onda como portadora por envolvente lenta (Saleh §22.3A, p.~961):
+$$U(z,t)=\mathcal A(z,t)\,e^{j(2\pi\nu_0t-\beta_0z)},\qquad \beta_0=\beta(\nu_0)=\frac{2\pi\nu_0n(\nu_0)}{c_0}.$$
+En frecuencia, con $f=\nu-\nu_0$ (la desviación respecto a la portadora), el espectro de la onda es $V(z,\nu)=A(z,f)\,e^{-j\beta_0z}$.
+
+\subsection{Paso 2: cada frecuencia se propaga sola (Helmholtz en frecuencia)}
+Como el medio es lineal, cada componente monocromática cumple $\big[\frac{d^2}{dz^2}+\beta^2(\nu)\big]V(z,\nu)=0$. Sustituimos $V=Ae^{-j\beta_0z}$:
+$$\frac{d^2}{dz^2}\big(Ae^{-j\beta_0z}\big)=\Big(\frac{d^2A}{dz^2}-2j\beta_0\frac{dA}{dz}-\beta_0^2A\Big)e^{-j\beta_0z}.$$
+\textbf{SVEA en $z$}: despreciamos $d^2A/dz^2$ frente a $2\beta_0\,dA/dz$. Queda
+$$-2j\beta_0\frac{dA}{dz}+\big[\beta^2(\nu_0+f)-\beta_0^2\big]A=0 .$$
+Con dispersión débil, $\beta^2-\beta_0^2=(\beta-\beta_0)(\beta+\beta_0)\simeq2\beta_0(\beta-\beta_0)$; dividimos por $2\beta_0$:
+\begin{clave}
+$$\frac{dA(z,f)}{dz}=-j\big[\beta(\nu_0+f)-\beta_0\big]A(z,f)\ \Longrightarrow\ A(z,f)=H_e(f)\,A(0,f),\quad H_e(f)=e^{-j[\beta(\nu_0+f)-\beta_0]z}\quad(22.3\text{-}1,2)$$
+El medio dispersivo es un \textbf{filtro de fase pura} para la envolvente: $|A(z,f)|$ no cambia y el espectro de potencia se conserva.
+\end{clave}
+
+\subsection{Paso 3: Taylor de $\beta(\nu)$ hasta segundo orden}
+Con $\omega-\omega_0=2\pi f$:
+$$\beta(\nu_0+f)\simeq\beta_0+\beta'\,(2\pi f)+\tfrac12\beta''\,(2\pi f)^2=\beta_0+2\pi f\beta'+2\pi^2f^2\beta'',$$
+$$\beta'=\frac{d\beta}{d\omega}=\frac1v\ \ (\text{velocidad de grupo}),\qquad \beta''=\frac{d^2\beta}{d\omega^2}=\frac{D_\nu}{2\pi}\quad(22.3\text{-}4,6).$$
+Sustituyendo en el Paso 2:
+$$\frac{dA}{dz}=-j\Big[\frac{2\pi f}{v}+\pi D_\nu f^2\Big]A\qquad\Longrightarrow\qquad H_e(f)=\underbrace{e^{-j2\pi f z/v}}_{\text{retardo }z/v}\ \underbrace{e^{-j\pi D_\nu z f^2}}_{\text{filtro de chirp, }b=D_\nu z/\pi}\quad(22.3\text{-}3,5)$$
+
+\subsection{Paso 4: volver al dominio del tiempo}
+Derivando $\mathcal A(t)=\int A(f)e^{j2\pi ft}df$ bajo la integral se obtienen las reglas de sustitución:
+\begin{clave}
+$$j2\pi f\ \longleftrightarrow\ \frac{\partial}{\partial t},\qquad (j2\pi f)^2=-4\pi^2f^2\ \longleftrightarrow\ \frac{\partial^2}{\partial t^2}.$$
+Por tanto $2\pi f\leftrightarrow-j\partial_t$ y $f^2\leftrightarrow-\frac{1}{4\pi^2}\partial_t^2$. En la convención de Boyd ($e^{-i\omega t}$) es al revés, $\Omega\leftrightarrow+i\partial_t$, y por eso cambian los signos de $j$.
+\end{clave}
+Aplicadas al resultado del Paso 3:
+$$\frac{\partial\mathcal A}{\partial z}=-j\Big[\frac{-j}{v}\frac{\partial\mathcal A}{\partial t}-\frac{D_\nu}{4\pi}\frac{\partial^2\mathcal A}{\partial t^2}\Big]
+\ \Longrightarrow\ \frac{\partial\mathcal A}{\partial z}+\frac1v\frac{\partial\mathcal A}{\partial t}=j\frac{D_\nu}{4\pi}\frac{\partial^2\mathcal A}{\partial t^2}\qquad(22.3\text{-}24)$$
+
+\subsection{Paso 5: marco que viaja con el pulso. La ecuación buscada}
+Con $t'=t-z/v$ y $z'=z$ se cumple $\partial_z|_t=\partial_{z'}-\frac1v\partial_{t'}$ y $\partial_t=\partial_{t'}$; el término $\frac1v\partial_t$ se cancela. Quitando las primas:
+\begin{clave}
+\textbf{Ecuación de la envolvente temporal en un medio dispersivo lineal (ecuación de difusión SVE)}:
+$$\boxed{\ \frac{\partial\mathcal A(z,t)}{\partial z}=j\,\frac{D_\nu}{4\pi}\,\frac{\partial^2\mathcal A(z,t)}{\partial t^2}\ }\qquad\Longleftrightarrow\qquad \frac{\partial^2\mathcal A}{\partial t^2}+j\frac{4\pi}{D_\nu}\frac{\partial\mathcal A}{\partial z}=0\qquad(22.3\text{-}25)$$
+Equivale a $\partial_z\mathcal A=\frac{j}{2}\beta''\partial_t^2\mathcal A$. Es la ecuación de Schrödinger libre, o ecuación de difusión con coeficiente imaginario, la misma que la paraxial $\nabla_T^2A-j\frac{4\pi}{\lambda}\partial_zA=0$ con $t\leftrightarrow\rho$ y $-D_\nu\leftrightarrow\lambda$. Corresponde a la NLSE de la sección~18 con $\gamma=0$.
+\end{clave}
+
+\subsection{Paso 6: resolverla para un pulso gaussiano (método de Fourier)}
+\textbf{Condición inicial}: un pulso sin chirp (limitado por transformada) de ancho $\tau_0$,
+$$\mathcal A(0,t)=A_0\,e^{-t^2/\tau_0^2}\qquad(I\propto e^{-2t^2/\tau_0^2},\ \tau_{\rm FWHM}=1.18\,\tau_0).$$
+\textbf{Integral gaussiana que se usa dos veces} (vale para $Q$ complejo con $\mathrm{Re}\,Q>0$; se obtiene completando el cuadrado):
+$$\int_{-\infty}^{\infty}e^{-t^2/Q}\,e^{-j2\pi ft}\,dt=\sqrt{\pi Q}\;e^{-\pi^2Qf^2},\qquad \int_{-\infty}^{\infty}e^{-\pi^2Qf^2}\,e^{+j2\pi ft}\,df=\frac{1}{\sqrt{\pi Q}}\;e^{-t^2/Q}.$$
+\textbf{(i) Espectro inicial} (con $Q=\tau_0^2$): $A(0,f)=A_0\sqrt\pi\,\tau_0\,e^{-\pi^2\tau_0^2f^2}$.
+
+\textbf{(ii) Propagación en frecuencia}: transformamos (22.3-25) con $\partial_t^2\to(j2\pi f)^2$ y queda $\frac{dA}{dz}=j\frac{D_\nu}{4\pi}(-4\pi^2f^2)A=-j\pi D_\nu f^2A$, de modo que
+$$A(z,f)=A(0,f)\,e^{-j\pi D_\nu zf^2}=A_0\sqrt\pi\,\tau_0\exp\!\Big[-\pi^2f^2\Big(\tau_0^2+j\frac{D_\nu z}{\pi}\Big)\Big].$$
+\textbf{(iii) Definimos la longitud de dispersión} $z_0$:
+\begin{clave}
+$$z_0=\frac{\pi\tau_0^2}{D_\nu}=\frac{\tau_0^2}{2\beta''}\quad(22.3\text{-}12)\qquad\Longrightarrow\qquad \tau_0^2+j\frac{D_\nu z}{\pi}=\tau_0^2\Big(1+j\frac{z}{z_0}\Big)\equiv Q(z).$$
+$z_0$ tiene signo: es positiva en dispersión normal ($D_\nu>0$) y negativa en anómala. La longitud física es $|z_0|$.
+\end{clave}
+\textbf{(iv) Antitransformada}, con la segunda integral y $Q=Q(z)$:
+$$\mathcal A(z,t)=A_0\sqrt\pi\,\tau_0\cdot\frac{1}{\sqrt{\pi Q}}\,e^{-t^2/Q}=A_0\sqrt{\frac{\tau_0^2}{Q(z)}}\;e^{-t^2/Q(z)}.$$
+\begin{clave}
+\textbf{Solución (pulso gaussiano en medio dispersivo lineal)}:
+$$\boxed{\ \mathcal A(z,t)=\frac{A_0}{\sqrt{1+jz/z_0}}\;\exp\!\Big[-\frac{(t-z/v)^2}{\tau_0^2\,(1+jz/z_0)}\Big]\ }$$
+Aquí se restauró el retardo $t\to t-z/v$. Es idéntica a la de Saleh, $\mathcal A=A_0\sqrt{\frac{-jz_0}{z-jz_0}}\exp\!\big[j\frac{\pi}{D_\nu}\frac{(t-z/v)^2}{z-jz_0}\big]$ (22.3-7), porque $\frac{-jz_0}{z-jz_0}=\frac{1}{1+jz/z_0}$ y $\frac{j\pi}{D_\nu(z-jz_0)}=-\frac{1}{\tau_0^2(1+jz/z_0)}$.
+\end{clave}
+\textbf{Comprobación directa} (en el marco móvil). Sea $\mathcal A=A_0Q^{-1/2}\tau_0e^{-t^2/Q}$ con $Q'=dQ/dz=j\tau_0^2/z_0=jD_\nu/\pi$. Entonces:
+$$\partial_z\mathcal A=\Big(-\frac{Q'}{2Q}+\frac{t^2Q'}{Q^2}\Big)\mathcal A,\qquad \partial_t^2\mathcal A=\Big(-\frac{2}{Q}+\frac{4t^2}{Q^2}\Big)\mathcal A .$$
+Multiplicamos la segunda por $j\frac{D_\nu}{4\pi}$ y usamos $j\frac{D_\nu}{4\pi}=\frac{Q'}{4}$: sale $\big(-\frac{Q'}{2Q}+\frac{t^2Q'}{Q^2}\big)\mathcal A$, que es igual a la primera. \checkmark
+
+\subsection{Paso 7: separar módulo y fase. Ancho, chirp e intensidad}
+Escribimos $\xi=z/z_0$ y usamos $\dfrac{1}{1+j\xi}=\dfrac{1-j\xi}{1+\xi^2}$:
+$$-\frac{t^2}{\tau_0^2(1+j\xi)}=-\frac{t^2}{\tau_0^2(1+\xi^2)}+j\,\frac{\xi\,t^2}{\tau_0^2(1+\xi^2)}=-\frac{t^2}{\tau^2(z)}+j\,a(z)\frac{t^2}{\tau^2(z)} .$$
+El resultado es un gaussiano con chirp, de la forma $\mathcal A\propto e^{-(1-ja)t^2/\tau^2}$ (Saleh 22.1-12), con:
+\begin{clave}
+$$\tau(z)=\tau_0\sqrt{1+\Big(\frac{z}{z_0}\Big)^2}\ \ (22.3\text{-}10),\qquad a(z)=\frac{z}{z_0}\ \ (22.3\text{-}11),\qquad \frac{1}{\sqrt{1+j\xi}}=\frac{e^{-\frac{j}{2}\arctan\xi}}{(1+\xi^2)^{1/4}}=\sqrt{\frac{\tau_0}{\tau(z)}}\,e^{-\frac j2\arctan(z/z_0)}$$
+$$I(z,t)=|\mathcal A|^2=I_0\,\frac{\tau_0}{\tau(z)}\exp\!\Big[-\frac{2(t-z/v)^2}{\tau^2(z)}\Big]\ \ (22.3\text{-}8),\qquad \int I\,dt=\sqrt{\tfrac{\pi}{2}}\,I_0\tau_0\ \text{(se conserva)}$$
+Fase temporal $\varphi(t)=a\,t^2/\tau^2$, de modo que la frecuencia instantánea es $\nu_i=\nu_0+\frac{1}{2\pi}\frac{d\varphi}{dt}=\nu_0+\frac{a(z)}{\pi\tau^2(z)}\,t$: un \textbf{chirp lineal}. Ancho espectral $\Delta\nu=0.375/\tau_0$, constante.
+\end{clave}
+\textbf{Interpretación} (Saleh pp.~964–965):
+\begin{itemize}[nosep,leftmargin=*]
+\item El centro viaja a la velocidad de grupo $v=1/\beta'$. El ancho es mínimo en $z=0$; vale $\sqrt2\,\tau_0$ en $|z_0|$ y $2\tau_0$ en $\sqrt3|z_0|$. Para $z\gg|z_0|$, $\tau\approx\frac{|D_\nu|}{\pi\tau_0}z=0.85\,|D_\nu|\Delta\nu\,z$: los pulsos más cortos se ensanchan más rápido.
+\item El signo del chirp es el de $D_\nu$. En dispersión normal ($D_\nu>0$) el chirp es positivo (up-chirp): $\nu_i$ crece con $t$, el rojo va adelante y el azul atrás. En dispersión anómala ocurre lo contrario.
+\item El pico baja como $\sqrt{\tau_0/\tau}$ en amplitud y la energía se conserva. La fase $-\frac12\arctan(z/z_0)$ es el análogo temporal de la fase de Gouy.
+\item \textbf{Pulso con chirp inicial} $a_1$ y ancho $\tau_1$: se comprime hasta $\tau_0=\tau_1/\sqrt{1+a_1^2}$ en $z_{\min}=-a_1z_0$ (22.3-14,16). Hay compresión solo si $a_1$ y $D_\nu$ tienen signos opuestos.
+\item \textbf{Analogía con el haz gaussiano} (Tabla 22.3-3): $W(z)=W_0\sqrt{1+(z/z_0)^2}$ con $z_0=\pi W_0^2/\lambda$ corresponde a $\tau(z)$ con $z_0=\pi\tau_0^2/D_\nu$. La curvatura $1/R(z)$ corresponde a la tasa de chirp $\varphi''=\frac{2\pi}{D_\nu}\frac{z}{z^2+z_0^2}$.
+\end{itemize}
+\begin{idea}
+\textbf{Ejemplo numérico} (Saleh Ej.~22.3-3, p.~968): sílice en 850 nm con $D_\lambda=-200$ ps/(km·nm), de modo que $D_\nu=-\frac{\lambda_0^2}{c_0}D_\lambda=4.82\times10^{-25}$ s$^2$/m. Para $\tau_0=100$ fs, $z_0=\pi\tau_0^2/D_\nu=6.52$ cm: ahí $\tau=141$ fs y $a=1$. En $z=6.52$ m, $\tau\approx10$ ps y $a=100$.\\
+\textbf{Equivalencia con Boyd/Agrawal}: con $T_0=\tau_0/\sqrt2$ (pulso $e^{-t^2/2T_0^2}$) y $k_2=\beta''=D_\nu/2\pi$, se cumple $L_D=T_0^2/|k_2|=\pi\tau_0^2/|D_\nu|=|z_0|$. En Boyd la solución aparece con $(1-i\xi)$ en lugar de $(1+j\xi)$, solo por la convención $e^{-i\omega t}$ (sección~18, caso a).\\
+\ojo{a menudo se confunde la ecuación lineal (22.3-25), cuya solución es la gaussiana de esta sección, con la NLSE. La NLSE solo agrega el término $\gamma|A|^2A$.}
+\end{idea}
+
+%=====================================================================
+\section*{Tabla rápida de fórmulas de la Parte II}
+\addcontentsline{toc}{section}{Tabla rápida de fórmulas}
+\begin{center}\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{p{0.3\linewidth}p{0.62\linewidth}}
+\toprule
+Proceso & Resultado clave\\\midrule
+SFG sin agotamiento & $I_3=\frac{8d_{\rm eff}^2\omega_3^2I_1I_2}{n_1n_2n_3\epsilon_0c^2}L^2\mathrm{sinc}^2(\Delta kL/2)$, $\Delta k=k_1+k_2-k_3$\\
+Ajuste de fase tipo I (neg.) & $\sin^2\theta=\frac{n_o(\omega)^{-2}-n_o(2\omega)^{-2}}{\bar n_e(2\omega)^{-2}-n_o(2\omega)^{-2}}$\\
+QPM primer orden & $\Lambda=2\pi/(k_1+k_2-k_3)$, $d_Q=(2/\pi)d_{\rm eff}$\\
+Manley–Rowe & $\frac{d}{dz}\frac{I_1}{\omega_1}=\frac{d}{dz}\frac{I_2}{\omega_2}=-\frac{d}{dz}\frac{I_3}{\omega_3}$\\
+SFG con bomba fija & $A_1=A_1(0)\cos\kappa z$, $|A_3|^2\propto\sin^2gz$, $g=\sqrt{\kappa^2+\Delta k^2/4}$\\
+SHG con agotamiento & $u_1=\mathrm{sech}(z/l)$, $u_2=\tanh(z/l)$, $l=\frac{\sqrt{n_1n_2}\,c}{2\omega_1d_{\rm eff}|A_1(0)|}$\\
+DFG / OPA & $A_1=A_1(0)\cosh\kappa z$, $A_2\propto A_1^*(0)\sinh\kappa z$, $\Delta k=k_3-k_1-k_2$\\
+Umbral OPO & $\cosh gL=1+\frac{l_1l_2}{2-l_1-l_2}$; DRO $g^2L^2=l_1l_2$; SRO $g^2L^2=2l_1$\\
+Haz gaussiano (Boyd) & $b=kw_0^2$, $\zeta=2z/b$, $\mathcal P=n\epsilon_0c\pi w_0^2|\mathcal A|^2$\\
+Armónico $q$ enfocado & $J_q=\int\frac{e^{i\Delta kz'}dz'}{(1+2iz'/b)^{q-1}}$; enfoque fuerte: $0$ si $\Delta k\le0$\\
+Índice no lineal & $n_2=\frac{3\chi^{(3)}}{4n_0^2\epsilon_0c}$, $\bar n_2=\frac{3\chi^{(3)}}{4n_0}$, cruzado $=2\bar n_2$\\
+Autoenfoque & $P_{\rm cr}=\frac{\pi(0.61)^2\lambda_0^2}{8n_0n_2}$, $z_{\rm sf}=\frac{2n_0w_0^2}{\lambda_0}\frac{1}{\sqrt{P/P_{\rm cr}-1}}$\\
+Solitón espacial & $A_0\mathrm{sech}(x/x_0)e^{i\gamma z}$, $x_0=\frac1{k_0}\sqrt{\frac{n_0}{2\bar n_2|A_0|^2}}$\\
+DFWM / conjugación & $R=\tan^2(|\kappa|L)$, $\kappa=\frac{3\omega}{nc}\chi^{(3)}A_1A_2$\\
+Envolvente de pulsos (NLSE) & $\partial_z A+\frac i2k_2\partial_\tau^2A=i\gamma|A|^2A$, $\tau=t-z/v_g$, $L_D=T_0^2/|k_2|$\\
+Pulso gaussiano lineal (Saleh) & $\partial_z\mathcal A=j\frac{D_\nu}{4\pi}\partial_t^2\mathcal A$; $\mathcal A=\frac{A_0}{\sqrt{1+jz/z_0}}e^{-t^2/[\tau_0^2(1+jz/z_0)]}$, $z_0=\frac{\pi\tau_0^2}{D_\nu}$, $\tau(z)=\tau_0\sqrt{1+(z/z_0)^2}$, $a=z/z_0$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
