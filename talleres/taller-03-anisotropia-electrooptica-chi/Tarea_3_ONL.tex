@@ -1,0 +1,813 @@
+\documentclass{article}
+
+% Formato base: el de la Tarea 1 (article 10 pt, carta, Latin Modern).
+% Compilar con XeLaTeX (dos pasadas) o con Tectonic:  tectonic Tarea_3_ONL.tex
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{babel,angles,quotes,arrows.meta,calc}
+\usepackage{fancyvrb}
+\usepackage{fvextra}% saltos de línea en el apéndice de código
+\usepackage{newunicodechar}
+\newunicodechar{─}{-}% el código del apéndice usa líneas de caja en comentarios
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{hyperref}
+
+\sisetup{output-decimal-marker={.}, per-mode=symbol, range-phrase={--}}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=black}
+\graphicspath{{figuras/}}
+
+\fvset{fontsize=\scriptsize, frame=single, numbers=left, numbersep=5pt}
+
+% Notación de Saleh: campos reales en caligráfica, amplitudes complejas en negrita.
+\newcommand{\Ec}{\boldsymbol{\mathcal{E}}}
+\newcommand{\Pc}{\boldsymbol{\mathcal{P}}}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\xh}{\hat{\mathbf{x}}}
+\newcommand{\yh}{\hat{\mathbf{y}}}
+\newcommand{\zh}{\hat{\mathbf{z}}}
+\newcommand{\kv}{\mathbf{k}}
+\newcommand{\Sv}{\mathbf{S}}
+\newcommand{\Ev}{\mathbf{E}}
+\newcommand{\Dv}{\mathbf{D}}
+\newcommand{\Jv}{\mathbf{J}}
+\newcommand{\Tm}{\mathbf{T}}
+\newcommand{\Rm}{\mathbf{R}}
+\newcommand{\Pm}{\mathbf{P}}
+\newcommand{\Dnu}{D_\nu}
+\newcommand{\Dlam}{D_\lambda}
+\newcommand{\um}{\si{\micro\metre}}
+\newcommand{\pskmnm}{\si{\pico\second\per\kilo\metre\per\nano\metre}}
+
+\title{Tarea 3: doble refracción, efecto electroóptico y susceptibilidad no lineal}
+\author{Juan E. Rodriguez Ochoa\\
+Profesor: Rodrigo Acuña Herrera\\
+Óptica No Lineal, Escuela de Física\\
+Universidad Nacional de Colombia, Sede Medellín}
+\date{Noviembre 2026}
+
+\newcommand{\ez}{\hat{\mathbf{e}}}
+\newcommand{\oz}{\hat{\mathbf{o}}}
+\newcommand{\Eps}{\epsilon_0}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Convenciones.} Se usan unidades SI. El punto 1 sigue la notación de Saleh y
+Teich, \emph{Fundamentals of Photonics}, 2.ª ed. (Wiley, 2007): campos reales $\Ec(\mathbf r,t)$,
+amplitudes complejas $\Ev(\mathbf r)$, ángulos $\theta_1$ (incidencia), $\theta_o,\theta_e$
+(refracción) y ecuaciones citadas como (6.3-15), etc. Los puntos 2 y 3 siguen a Boyd,
+\emph{Nonlinear Optics}, 3.ª ed. (Academic Press, 2008): el campo es
+$\tilde E(t)=Ee^{-i\omega t}+\text{c.c.}$, de modo que la intensidad es $I=2n\epsilon_0c|E|^2$, y la
+polarización es $\tilde P(t)=\epsilon_0[\chi^{(1)}\tilde E+\chi^{(2)}\tilde E^2+\chi^{(3)}\tilde E^3+\cdots]$.
+El punto 3 reúne los problemas 2, 4, 6 y 9 del capítulo~1 de Boyd (pp.~63--65; subsecciones 3.1
+a 3.4). Las constantes usadas son $c=\SI{299792458}{m/s}$, $\epsilon_0=\SI{8.8541878e-12}{F/m}$,
+$e=\SI{1.602176634e-19}{C}$ y $a_0=\SI{5.29177211e-11}{m}$. Las cifras se comprobaron
+con el código del Apéndice~\ref{ap:codigo}.
+
+%=====================================================================
+\section{Punto 1: Saleh y Teich, problema 6.3-3, doble refracción en cuarzo}
+%=====================================================================
+
+\emph{Una onda plana no polarizada incide desde el vacío sobre un cristal de cuarzo
+($n_e=1.553$, $n_o=1.544$) con un ángulo de incidencia $\theta_1=30^\circ$. El eje óptico está en
+el plano de incidencia y es perpendicular a la dirección de la onda incidente antes de entrar al
+cristal. Determine las direcciones de los vectores de onda y de los rayos de las dos componentes
+refractadas.} (Saleh y Teich, p.~242.)
+
+\subsection*{Geometría}
+
+Sea $z=0$ la superficie, con normal $\zh$ hacia el cristal, y sea $xz$ el plano de incidencia. La
+onda incidente tiene
+\[
+\hat{\mathbf k}_{\rm inc}=(\sin30^\circ,\,0,\,\cos30^\circ).
+\]
+El eje óptico está en el plano de incidencia y es perpendicular a $\hat{\mathbf k}_{\rm inc}$,
+luego
+\[
+\hat{\mathbf a}=(-\cos30^\circ,\,0,\,\sin30^\circ),
+\qquad \hat{\mathbf a}\cdot\hat{\mathbf k}_{\rm inc}=-\sin30^\circ\cos30^\circ+\cos30^\circ\sin30^\circ=0 .
+\]
+Este vector forma con la normal un ángulo $\theta_a$ tal que $\cos\theta_a=\hat{\mathbf a}\cdot\zh=\sin30^\circ$,
+es decir $\theta_a=60^\circ$, y está inclinado hacia $-x$. Un eje óptico es una recta, no un vector:
+$\pm\hat{\mathbf a}$ describen el mismo eje, de modo que la geometría es única.
+
+Un vector de onda refractado a un ángulo $\theta$ de la normal es $\hat{\mathbf k}=(\sin\theta,0,\cos\theta)$.
+El coseno del ángulo $\Theta$ que forma con el eje es
+\[
+\cos\Theta=\hat{\mathbf k}\cdot\hat{\mathbf a}=-\sin\theta\cos30^\circ+\cos\theta\sin30^\circ
+=\sin(30^\circ-\theta)=\cos(60^\circ+\theta),
+\]
+de modo que
+\[
+\Theta=\theta_a+\theta=60^\circ+\theta,
+\]
+que es la combinación $\theta_a+\theta$ de la ec.~(6.3-23) y la Fig.~6.3-13.
+
+\subsection*{Condición de acoplamiento de fase}
+
+En la frontera se conserva la componente tangencial del vector de onda (ec.~6.3-22):
+\[
+k_x=k_o\sin\theta_1 \quad\text{(vacío)}\;=\;k\sin\theta\quad\text{(cristal)},
+\]
+con $k_o=\omega/c$. El cristal admite dos ondas con índices distintos; la onda no polarizada se
+reparte entre ambas. Como el eje está en el plano de incidencia:
+\begin{itemize}
+\item la \textbf{onda ordinaria} tiene $\Ev$ perpendicular al plano de incidencia (modo TE), es
+decir perpendicular al eje, y ve el índice $n_o$ en toda dirección;
+\item la \textbf{onda extraordinaria} tiene $\Ev$ en el plano de incidencia (modo TM) y ve el
+índice $n(\Theta)$, dado por la ec.~(6.3-15):
+\begin{equation}
+\frac{1}{n^2(\Theta)}=\frac{\cos^2\Theta}{n_o^2}+\frac{\sin^2\Theta}{n_e^2}.
+\label{eq:nTheta}
+\end{equation}
+\end{itemize}
+
+\subsection*{Onda ordinaria}
+
+La ec.~(6.3-24) es la ley de Snell usual con $n_o$:
+\[
+\sin\theta_o=\frac{\sin\theta_1}{n_o}=\frac{0.5}{1.544}=0.32383
+\quad\Longrightarrow\quad
+\boxed{\theta_o=18.895^\circ}.
+\]
+Para esta onda el medio es isótropo, de modo que el rayo ($\Sv$) es paralelo a $\kv$: el rayo
+ordinario también forma $18.895^\circ$ con la normal.
+
+\subsection*{Onda extraordinaria: vector de onda}
+
+La ec.~(6.3-25), con $\Theta=60^\circ+\theta_e$, es
+\begin{equation}
+\sin30^\circ=n(60^\circ+\theta_e)\,\sin\theta_e .
+\label{eq:trasc}
+\end{equation}
+Es una ecuación trascendente en $\theta_e$, porque $n$ depende del ángulo que se busca. Elevando
+al cuadrado y usando (\ref{eq:nTheta}) se obtiene la forma
+\[
+\sin^2\theta_e=\sin^2\theta_1\left[\frac{\cos^2(60^\circ{+}\theta_e)}{n_o^2}
++\frac{\sin^2(60^\circ{+}\theta_e)}{n_e^2}\right],
+\]
+que sugiere la iteración de punto fijo: se parte de $\theta_e^{(0)}=\theta_o$ y se calcula
+$\sin\theta_e^{(m+1)}=\sin\theta_1/n(60^\circ+\theta_e^{(m)})$. Como $n_e$ y $n_o$ difieren menos de
+$1\%$, el índice $n(\Theta)$ casi no cambia con el ángulo y la iteración converge de inmediato:
+\begin{itemize}
+\item Primera iteración: $\Theta=60^\circ+18.895^\circ=78.895^\circ$ da $n=1.55266$ por
+(\ref{eq:nTheta}); entonces $\sin\theta_e=0.5/1.55266=0.32203$ y $\theta_e=18.786^\circ$.
+\item Segunda iteración: $\Theta=78.786^\circ$ da $n=1.55266$ (la diferencia aparece en la sexta cifra) y
+$\theta_e=18.786^\circ$. Ya no cambia.
+\end{itemize}
+Resolviendo (\ref{eq:trasc}) por el método de Brent (\texttt{brentq}, Apéndice) se obtiene el mismo
+valor:
+\[
+\boxed{\theta_e=18.786^\circ},\qquad \Theta=78.786^\circ,\qquad n(\Theta)=1.55266 .
+\]
+El vector de onda extraordinario forma un ángulo ligeramente menor con la normal que el
+ordinario, porque $n(\Theta)>n_o$. La diferencia entre los vectores de onda es
+$18.895^\circ-18.786^\circ=0.109^\circ$.
+
+\subsection*{Onda extraordinaria: rayo}
+
+En un medio anisótropo, el rayo (dirección de $\Sv$) es normal a la superficie de vectores de
+onda. Para un uniaxial, con $k_\parallel$ la componente de $\kv$ a lo largo del eje y $k_\perp$ la
+componente transversal, la ec.~(\ref{eq:nTheta}) con $k=n(\Theta)k_o$, $k_\parallel=k\cos\Theta$ y
+$k_\perp=k\sin\Theta$ equivale a la superficie
+\[
+F(k_\parallel,k_\perp)=\frac{k_\parallel^2}{n_o^2}+\frac{k_\perp^2}{n_e^2}=k_o^2 .
+\]
+En efecto, $k^2(\cos^2\Theta/n_o^2+\sin^2\Theta/n_e^2)=k^2/n^2(\Theta)=k_o^2$. Los vectores normales
+a esta superficie son paralelos a su gradiente,
+\[
+\Sv\parallel\nabla F\propto\left(\frac{k_\parallel}{n_o^2},\,\frac{k_\perp}{n_e^2}\right).
+\]
+Si el rayo forma un ángulo $\Theta_s$ con el eje, $\tan\Theta_s=S_\perp/S_\parallel$, y por tanto
+\[
+\tan\Theta_s=\frac{k_\perp/n_e^2}{k_\parallel/n_o^2}=\frac{n_o^2}{n_e^2}\tan\Theta .
+\]
+Con $n_o^2/n_e^2=0.98844$ y $\tan78.786^\circ$ se obtiene
+\[
+\Theta_s=78.658^\circ .
+\]
+El rayo queda en el mismo plano de incidencia y, como el eje forma $60^\circ$ con la normal, su
+ángulo con la normal es
+\[
+\boxed{\Theta_s-60^\circ=18.658^\circ}.
+\]
+El ángulo de walk-off entre $\kv$ y $\Sv$ es $\Theta-\Theta_s=78.786^\circ-78.658^\circ=0.128^\circ$.
+Como $n_o<n_e$ (cristal uniaxial positivo), $n_o^2/n_e^2<1$ y el rayo queda más cerca del eje
+óptico que $\kv$.
+
+\subsection*{Resultado}
+
+\begin{table}[H]
+\centering
+\caption{Direcciones de las dos ondas refractadas en el cuarzo. Ángulos medidos respecto a la
+normal a la superficie, todos en el plano de incidencia y hacia el mismo lado que el haz incidente.}
+\label{tab:p1}
+\begin{tabular}{lcc}
+\toprule
+ & vector de onda $\kv$ (grados) & rayo $\Sv$ (grados)\\
+\midrule
+ordinaria ($\Ev$ perpendicular al plano de incidencia) & $18.895$ & $18.895$\\
+extraordinaria ($\Ev$ en el plano de incidencia) & $18.786$ & $18.658$\\
+\midrule
+separación entre ambas ondas & $0.109$ & $0.237$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La separación angular entre los rayos ($0.237^\circ$) es más del doble que la de los vectores de
+onda ($0.109^\circ$): al ser los rayos los que transportan la energía, son ellos los que se
+observan como dos haces.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{punto1_doble_refraccion}
+\caption{Doble refracción en cuarzo para $\theta_1=30^\circ$. (a) Construcción con las superficies
+de vectores de onda ($k_x/k_o$ y $k_z/k_o$, adimensionales): el círculo del vacío, el círculo
+ordinario de radio $n_o$ y la elipse extraordinaria; la línea vertical discontinua es la condición
+$k_x=k_o\sin\theta_1$. Para que se vea la diferencia, el índice $n_e$ está exagerado a $2.3$; es un
+esquema y no el cuarzo real. (b) Solución real: cantidad $n\sin\theta$ (adimensional) frente al ángulo de
+refracción $\theta$ en grados; las intersecciones con $\sin\theta_1=0.5$ dan $\theta_o=18.895^\circ$ y
+$\theta_e=18.786^\circ$ (la línea de puntos marca el rayo extraordinario, $18.658^\circ$).}
+\label{fig:p1}
+\end{figure}
+
+\subsection*{Comentarios}
+
+\begin{itemize}
+\item Si el eje estuviera inclinado hacia el otro lado de la normal, el ángulo entre $\kv$ y el eje
+sería $60^\circ-\theta_e$ y el resultado cambiaría ($\theta_e=18.846^\circ$). La condición del enunciado
+(eje perpendicular a la onda incidente) fija la geometría descrita, en la que el eje se inclina
+hacia $-x$, con $\Theta=60^\circ+\theta$.
+\item El mismo argumento de la superficie $k$ explica el caso de incidencia normal (Saleh y Teich,
+p.~227, Fig.~6.3-14): $\kv$ no se desvía pero el rayo extraordinario sí.
+\end{itemize}
+
+%=====================================================================
+\section{Punto 2: KDP con campo aplicado a lo largo de $x$}
+%=====================================================================
+
+\emph{Considere un cristal de KDP con un campo aplicado a lo largo de $x$. Muestre que en los
+nuevos ejes principales $(x',y',z')$, con $x'=x$ y $y',z'$ en el plano $yz$ rotados un ángulo
+$\theta$ respecto a $y,z$, con $\tan2\theta=2r_{41}E/(1/n_o^2-1/n_e^2)$, el elipsoide de índices
+es $x^2/n_o^2+(1/n_o^2+r_{41}E\tan\theta)\,y'^2+(1/n_e^2-r_{41}E\tan\theta)\,z'^2=1$.}
+
+\medskip
+\noindent\textbf{Nota sobre el enunciado.} El enunciado impreso dice
+``$\tan\theta=2r_{41}E/(1/n_o^2-1/n_e^2)$''. La derivación que sigue muestra que la condición
+correcta para que los ejes $y',z'$ sean principales es $\tan2\theta$, que es como aparece en el
+problema original del texto clásico de Yariv. Con $\tan2\theta$ el elipsoide del enunciado resulta
+\emph{exacto}. Para campos pequeños, $\tan2\theta\approx2\theta$ y entonces
+$\theta\approx r_{41}E/(1/n_o^2-1/n_e^2)$.
+
+\subsection*{Elipsoide con campo}
+
+El KDP pertenece a la clase $\bar42m$. Su efecto electroóptico lineal viene de la ec.~(11.2.13a) de
+Boyd (§11.2),
+\[
+\Delta\!\left(\frac{1}{n^2}\right)_i=\sum_jr_{ij}E_j,\qquad i=1,\dots,6,
+\]
+con la matriz $r_{ij}$ de la ec.~(11.2.14), que solo tiene los elementos no nulos
+$r_{41}=r_{52}$ y $r_{63}$. Con $\mathbf E=(E,0,0)$ solo contribuye la columna $j=1$:
+\[
+\Delta\!\left(\frac{1}{n^2}\right)_4=r_{41}E,
+\qquad
+\Delta\!\left(\frac{1}{n^2}\right)_{1,2,3,5,6}=0 .
+\]
+El índice $4$ corresponde al producto $yz$, de modo que la ec.~(11.3.2) se reduce a
+\begin{equation}
+\frac{x^2}{n_o^2}+\frac{y^2}{n_o^2}+\frac{z^2}{n_e^2}+2r_{41}E\,yz=1 .
+\label{eq:elip}
+\end{equation}
+Para abreviar, sean $A=1/n_o^2$, $B=1/n_e^2$ y $g=r_{41}E$. La parte en $(y,z)$ es
+$Ay^2+Bz^2+2g\,yz$, y $x$ no se mezcla con $y$ ni $z$: por eso $x'=x$.
+
+\subsection*{Rotación en el plano $yz$}
+
+Se rota un ángulo $\theta$:
+\[
+y=y'\cos\theta-z'\sin\theta,\qquad z=y'\sin\theta+z'\cos\theta .
+\]
+Con $c=\cos\theta$ y $s=\sin\theta$:
+\begin{align*}
+y^2&=y'^2c^2-2y'z'\,sc+z'^2s^2,\\
+z^2&=y'^2s^2+2y'z'\,sc+z'^2c^2,\\
+yz&=y'^2\,sc+y'z'(c^2-s^2)-z'^2\,sc .
+\end{align*}
+Sustituyendo en $Ay^2+Bz^2+2g\,yz$ y agrupando por monomios:
+\begin{align}
+\text{coef.\ de }y'^2&=Ac^2+Bs^2+2g\,sc
+=\frac{\cos^2\theta}{n_o^2}+\frac{\sin^2\theta}{n_e^2}+2r_{41}E\sin\theta\cos\theta,\label{eq:cy}\\
+\text{coef.\ de }z'^2&=As^2+Bc^2-2g\,sc
+=\frac{\sin^2\theta}{n_o^2}+\frac{\cos^2\theta}{n_e^2}-2r_{41}E\sin\theta\cos\theta,\label{eq:cz}\\
+\text{coef.\ de }y'z'&=2\left[(B-A)\,sc+g\,(c^2-s^2)\right]
+=2\left[\left(\frac1{n_e^2}-\frac1{n_o^2}\right)\sin\theta\cos\theta+r_{41}E(\cos^2\theta-\sin^2\theta)\right].
+\label{eq:cyz}
+\end{align}
+
+\subsection*{Condición de ejes principales}
+
+Los ejes $(y',z')$ son los ejes principales cuando el elipsoide no tiene término cruzado
+$y'z'$, es decir cuando (\ref{eq:cyz}) se anula:
+\[
+(A-B)\,sc=g\,(c^2-s^2)
+\;\Longrightarrow\;
+(A-B)\,\tfrac12\sin2\theta=g\cos2\theta
+\;\Longrightarrow\;
+\boxed{\tan2\theta=\frac{2r_{41}E}{1/n_o^2-1/n_e^2}} .
+\]
+
+\subsection*{Simplificación exacta de los coeficientes}
+
+De la condición anterior, $(A-B)\,sc=g\cos2\theta$. Multiplicando por $s/c=\tan\theta$,
+$(A-B)\,s^2=g\cos2\theta\tan\theta$, es decir
+\[
+(B-A)\,s^2=-g\cos2\theta\,\tan\theta .
+\]
+Escribiendo $Ac^2+Bs^2=A+(B-A)s^2$ y $2g\,sc=2g\tan\theta\,c^2$ en (\ref{eq:cy}):
+\[
+\text{coef.\ de }y'^2=A-g\cos2\theta\tan\theta+2g\tan\theta\cos^2\theta
+=A+g\tan\theta\,(2\cos^2\theta-\cos2\theta)=A+g\tan\theta,
+\]
+porque $2\cos^2\theta-\cos2\theta=2\cos^2\theta-(2\cos^2\theta-1)=1$. De forma análoga, con
+$As^2+Bc^2=B+(A-B)s^2=B+g\cos2\theta\tan\theta$ en (\ref{eq:cz}):
+\[
+\text{coef.\ de }z'^2=B+g\cos2\theta\tan\theta-2g\tan\theta\cos^2\theta=B-g\tan\theta .
+\]
+Por tanto
+\[
+\boxed{\;\frac{x^2}{n_o^2}+\left(\frac1{n_o^2}+r_{41}E\tan\theta\right)y'^2
++\left(\frac1{n_e^2}-r_{41}E\tan\theta\right)z'^2=1\;}
+\]
+que es lo que pedía el enunciado. Comprobación: la suma de los coeficientes de $y'^2$ y $z'^2$,
+$A+B$, es la misma que antes de la rotación, como debe ser porque la traza de la forma cuadrática
+es invariante bajo rotaciones.
+
+\subsection*{Verificación con autovalores}
+
+La parte en $(y,z)$ del elipsoide es la forma cuadrática con matriz simétrica
+$\begin{pmatrix}A&g\\g&B\end{pmatrix}$, cuyos autovalores son
+\[
+\lambda_\pm=\frac{A+B}2\pm\frac12\sqrt{(A-B)^2+4g^2}.
+\]
+De $\tan2\theta=2g/(A-B)$ se tiene $\sqrt{(A-B)^2+4g^2}=|A-B|\sec2\theta$ (con $|2\theta|<\pi/2$).
+Por otro lado, el coeficiente de $y'^2$ es
+\begin{align*}
+A+g\tan\theta&=\frac{A+B}2+\frac{A-B}2\left[1+\tan2\theta\tan\theta\right]\\
+&=\frac{A+B}2+\frac{A-B}2\,\frac{\cos2\theta\cos\theta+\sin2\theta\sin\theta}{\cos2\theta\cos\theta}
+=\frac{A+B}2+\frac{A-B}2\sec2\theta,
+\end{align*}
+que es uno de los autovalores, pues $\cos(2\theta-\theta)=\cos\theta$. El otro es $A+B$ menos éste,
+$B-g\tan\theta$. Los coeficientes del elipsoide rotado son entonces los autovalores de la matriz,
+como se esperaba de una diagonalización.
+
+\subsection*{Nuevos índices principales}
+
+A primer orden en el cambio, $\Delta(1/n^2)=-2\Delta n/n^3$, es decir $\Delta n=-\tfrac12n^3\Delta(1/n^2)$.
+Con $\Delta(1/n^2)_{y'}=r_{41}E\tan\theta$ y $\Delta(1/n^2)_{z'}=-r_{41}E\tan\theta$:
+\[
+n_{x'}=n_o,\qquad
+n_{y'}\approx n_o-\tfrac12n_o^3\,r_{41}E\tan\theta,\qquad
+n_{z'}\approx n_e+\tfrac12n_e^3\,r_{41}E\tan\theta .
+\]
+Como $\tan\theta\approx\theta\propto E$, estos cambios de índice son \emph{cuadráticos} en $E$.
+Esto contrasta con el caso $\mathbf E\parallel z$ (Boyd, ec.~11.3.7), donde el cambio $\mp\tfrac12n_o^3r_{63}E_z$
+es lineal: en KDP, el efecto principal de $E_x$ es \emph{rotar} los ejes principales un ángulo
+$\theta\propto E$, no modificar los índices principales.
+
+\subsection*{Cifras para KDP}
+
+Con los datos de la Tabla~11.2.1 de Boyd (p.~517) a $\SI{546.1}{nm}$: $n_o=1.514$, $n_e=1.472$,
+$r_{41}=\SI{8.77}{pm/V}$. Entonces $1/n_o^2-1/n_e^2=-0.025251$, que es negativo porque el KDP es
+uniaxial negativo ($n_o>n_e$); por tanto $\theta<0$ para $E>0$. Resultados:
+\begin{table}[H]
+\centering
+\caption{Rotación y cambios de índice del KDP con $E_x$ ($\lambda=\SI{546.1}{nm}$).}
+\label{tab:p2}
+\begin{tabular}{lcc}
+\toprule
+ & $E=\SI{e6}{V/m}$ & $E=\SI{e7}{V/m}$\\
+\midrule
+$\theta$ (rad) & $-3.473\times10^{-4}$ & $-3.473\times10^{-3}$\\
+$\theta$ (grados) & $-0.0199$ & $-0.199$\\
+$r_{41}E\tan\theta$ & $-3.05\times10^{-9}$ & $-3.05\times10^{-7}$\\
+$\Delta n_{y'}$ & $+5.3\times10^{-9}$ & $+5.3\times10^{-7}$\\
+$\Delta n_{z'}$ & $-4.9\times10^{-9}$ & $-4.9\times10^{-7}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+Los autovalores calculados numéricamente con la matriz coinciden con la fórmula $A+g\tan\theta$,
+$B-g\tan\theta$ (por ejemplo, para $E=\SI{e6}{V/m}$: $0.436263$ y $0.461513$).
+La rotación crece linealmente con $E$ mientras $\tan2\theta\approx2\theta$ (Fig.~\ref{fig:p2}b); a
+campos del orden de $10^9$~V/m la curva exacta se separa de la lineal porque $\tan2\theta$ deja de ser
+$\approx2\theta$; esa zona queda fuera del régimen de campos pequeños en que valen las fórmulas lineales.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{punto2_elipsoide_kdp}
+\caption{KDP con campo aplicado a lo largo de $x$. (a) Corte $x=0$ del elipsoide de índices (ejes
+en unidades de índice de refracción): sin campo (línea discontinua) y con el término
+$2r_{41}E\,yz$ (línea continua); la birrefringencia y el campo están exagerados para que se aprecie
+la rotación $\theta<0$ de los ejes $y',z'$. (b) Valor absoluto del ángulo $\theta$ (grados, eje
+izquierdo) y de $\Delta n_{y'}$ (adimensional, eje derecho) frente al campo aplicado $E_x$ (V/m), para
+KDP real a $\SI{546}{nm}$.}
+\label{fig:p2}
+\end{figure}
+
+%=====================================================================
+\section{Punto 3: Boyd, capítulo 1, problemas 2, 4, 6 y 9}
+%=====================================================================
+
+%---------------------------------------------------------------------
+\subsection{Problema 2: estimación numérica de cantidades no lineales}
+%---------------------------------------------------------------------
+
+\emph{Un haz láser de frecuencia $\omega$ que lleva 1~W de potencia se enfoca a una mancha de
+30~\textmu m de diámetro en un cristal de índice $n=2$ y susceptibilidad de segundo orden
+$\chi^{(2)}=\SI{4e-11}{m/V}$. Calcule numéricamente la amplitud $P(2\omega)$ de la componente de la
+polarización no lineal que oscila a $2\omega$. Estime numéricamente la amplitud del momento
+dipolar por átomo $\mu(2\omega)$ que oscila a $2\omega$. Compare este valor con la unidad
+atómica de momento dipolar ($ea_0$) y con la respuesta lineal del átomo, es decir, con la
+componente $\mu(\omega)$ que oscila a $\omega$.} (Boyd, p.~63.)
+
+\paragraph{Intensidad y campo.} El área de la mancha es
+$A=\pi(\SI{15}{\um})^2=\SI{7.069e-10}{m^2}$ y la intensidad
+\[
+I=\frac PA=\frac{\SI{1}{W}}{\SI{7.069e-10}{m^2}}=\SI{1.415e9}{W/m^2}=\SI{1.415e5}{W/cm^2}.
+\]
+Con $I=2n\epsilon_0c|E|^2$,
+\[
+E=\sqrt{\frac{I}{2n\epsilon_0c}}=\sqrt{\frac{1.415\times10^{9}}{2\cdot2\cdot8.854\times10^{-12}\cdot2.998\times10^{8}}}
+=\SI{3.65e5}{V/m}.
+\]
+
+\paragraph{Polarización a $2\omega$.} Con $\tilde E=Ee^{-i\omega t}+\text{c.c.}$, el término
+$\epsilon_0\chi^{(2)}\tilde E^2$ contiene $\epsilon_0\chi^{(2)}E^2e^{-2i\omega t}+\text{c.c.}$ (más un
+término de rectificación a frecuencia cero), de modo que la amplitud a $2\omega$ es
+$P(2\omega)=\epsilon_0\chi^{(2)}E^2$, que coincide con la ec.~(1.5.29), $P(2\omega)=2\epsilon_0d_{\rm eff}E^2$,
+con $d=\chi^{(2)}/2$:
+\[
+P(2\omega)=\epsilon_0\chi^{(2)}E^2=8.854\times10^{-12}\cdot4\times10^{-11}\cdot(3.65\times10^{5})^2
+\;\Rightarrow\;\boxed{P(2\omega)=\SI{4.72e-11}{C/m^2}}.
+\]
+
+\paragraph{Dipolo por átomo.} Con la densidad supuesta por el libro, $N=\SI{e28}{m^{-3}}$, el dipolo
+medio por átomo es $\mu=P/N$. Con $ea_0=1.602\times10^{-19}\cdot5.292\times10^{-11}=\SI{8.478e-30}{C\,m}$:
+\[
+\mu(2\omega)=\frac{P(2\omega)}N=\frac{4.72\times10^{-11}}{10^{28}}=\SI{4.72e-39}{C\,m}
+=\boxed{5.57\times10^{-10}\,ea_0}.
+\]
+
+\paragraph{Respuesta lineal.} Con $\chi^{(1)}=n^2-1=3$:
+\[
+P(\omega)=\epsilon_0\chi^{(1)}E=8.854\times10^{-12}\cdot3\cdot3.65\times10^{5}=\SI{9.70e-6}{C/m^2},
+\]
+\[
+\mu(\omega)=\frac{P(\omega)}N=\SI{9.70e-34}{C\,m}=1.14\times10^{-4}\,ea_0 .
+\]
+El cociente es
+\[
+\frac{\mu(2\omega)}{\mu(\omega)}=\frac{\chi^{(2)}E}{\chi^{(1)}}=\frac{4\times10^{-11}\cdot3.65\times10^{5}}{3}=\boxed{4.87\times10^{-6}} .
+\]
+
+\paragraph{Comparación con el libro y comentario.} Los cinco valores coinciden con las respuestas del
+libro ($4.7\times10^{-11}$, $5.56\times10^{-10}\,ea_0$, $9.7\times10^{-6}$, $1.14\times10^{-4}\,ea_0$ y
+$4.9\times10^{-6}$). El libro imprime las unidades de $P$ como C/m$^3$; para una polarización
+(momento dipolar por unidad de volumen) la unidad correcta es C/m$^2$, que es la que se usa aquí.
+
+La respuesta no lineal es del orden de $10^{-6}$ de la lineal, y el dipolo inducido a $2\omega$ es
+minúsculo frente a $ea_0$. Esto es consecuencia de que el campo aplicado ($3.65\times10^5$~V/m) es muy
+pequeño frente al campo atómico $E_{\rm at}\approx\SI{5.14e11}{V/m}$: $E/E_{\rm at}\approx7\times10^{-7}$,
+del mismo orden que el cociente anterior (como corresponde a $\chi^{(2)}\sim1/E_{\rm at}$ y
+$\chi^{(1)}\sim1$). Aun así, cuando las ondas están en fase, la emisión coherente de $\sim10^{28}$
+dipolos por metro cúbico a lo largo de un cristal de 1~cm puede convertir casi toda la potencia al segundo armónico
+(tema del capítulo siguiente de Boyd).
+
+%---------------------------------------------------------------------
+\subsection{Problema 4: propiedades tensoriales del oscilador anarmónico}
+%---------------------------------------------------------------------
+
+\emph{Partiendo de la ec.~(1.4.52), relevante para un conjunto de osciladores anarmónicos isótropos
+y centrosimétricos, demuestre que la susceptibilidad no lineal tiene las propiedades tensoriales
+$\chi_{1122}=\chi_{1212}=\chi_{1221}=\chi_{1133}=\chi_{1313}=\chi_{1331}=\chi_{2233}=\chi_{2323}=\chi_{2332}=\chi_{2211}=\chi_{2121}=\chi_{2112}=\chi_{3311}=\chi_{3131}=\chi_{3113}=\chi_{3322}=\chi_{3232}=\chi_{3223}=\tfrac13\chi_{1111}=\tfrac13\chi_{2222}=\tfrac13\chi_{3333}$,
+y que todos los demás elementos se anulan. Dé un argumento físico simple que explique por qué se
+anulan los elementos nulos. Dé también un argumento físico simple que explique por qué
+$\chi_{ijkl}$ tiene componentes tensoriales fuera de la diagonal, aunque el medio sea isótropo.}
+(Boyd, p.~63.)
+
+\subsubsection*{Demostración}
+
+La ec.~(1.4.52) (Boyd, p.~32) es
+\[
+\chi^{(3)}_{ijkl}(\omega_q,\omega_m,\omega_n,\omega_p)=K\left[\delta_{ij}\delta_{kl}+\delta_{ik}\delta_{jl}+\delta_{il}\delta_{jk}\right],
+\qquad
+K=\frac{Nbe^4}{3\epsilon_0m^3D(\omega_q)D(\omega_m)D(\omega_n)D(\omega_p)} ,
+\]
+donde $K$ depende de las frecuencias pero no de los índices $i,j,k,l$: es el mismo para todos los
+elementos. Hay $3^4=81$ elementos y el valor de cada uno es $K$ multiplicado por el número de
+productos de deltas de Kronecker que no se anulan.
+\begin{enumerate}
+\item \textbf{Los cuatro índices iguales} ($i=j=k=l=a$). Los tres productos valen
+$\delta_{aa}\delta_{aa}=1$. Entonces
+\[
+\chi_{1111}=\chi_{2222}=\chi_{3333}=3K .
+\]
+\item \textbf{Dos pares de índices distintos} ($a\ne b$). Hay tres maneras de repartir los índices
+en dos pares iguales:
+\begin{align*}
+\chi_{aabb}:&\ \delta_{aa}\delta_{bb}=1,\ \ \delta_{ab}\delta_{ab}=0,\ \ \delta_{ab}\delta_{ab}=0\ \Rightarrow\ K,\\
+\chi_{abab}:&\ \delta_{ab}\delta_{ab}=0,\ \ \delta_{aa}\delta_{bb}=1,\ \ \delta_{ab}\delta_{ba}=0\ \Rightarrow\ K,\\
+\chi_{abba}:&\ \delta_{ab}\delta_{ba}=0,\ \ \delta_{ab}\delta_{ba}=0,\ \ \delta_{aa}\delta_{bb}=1\ \Rightarrow\ K .
+\end{align*}
+Como $(a,b)$ recorre los $3\cdot2=6$ pares ordenados con $a\ne b$, resultan $6\cdot3=18$ elementos, todos
+iguales a $K=\tfrac13\chi_{1111}$:
+\begin{align*}
+&\chi_{1122}=\chi_{1212}=\chi_{1221}, \quad \chi_{1133}=\chi_{1313}=\chi_{1331},\\
+&\chi_{2211}=\chi_{2121}=\chi_{2112}, \quad \chi_{2233}=\chi_{2323}=\chi_{2332},\\
+&\chi_{3311}=\chi_{3131}=\chi_{3113}, \quad \chi_{3322}=\chi_{3232}=\chi_{3223},
+\end{align*}
+que son exactamente los 18 elementos de la lista del enunciado.
+\item \textbf{Cualquier otro caso} se anula. Si un índice aparece un número impar de veces
+(tres iguales y uno distinto, como $\chi_{1112}$, o tres distintos, como $\chi_{1123}$), cada uno de
+los tres productos de deltas empareja índices de forma que contiene al menos una delta con dos
+índices distintos, que vale cero. Entonces $\chi_{ijkl}=0$.
+\end{enumerate}
+Conteo: $3+18=21$ elementos no nulos y $81-21=60$ nulos (verificado numéricamente en el
+Apéndice con \texttt{numeros.py}: 21 elementos no nulos, con valores $1$ para los tres diagonales y
+$1/3$ para los 18 restantes, en unidades de $\chi_{1111}$). Como $\chi_{1122}=\chi_{1212}=\chi_{1221}=K$ y $\chi_{1111}=3K$,
+\begin{equation}
+\boxed{\chi_{1111}=\chi_{1122}+\chi_{1212}+\chi_{1221}}
+\label{eq:iso}
+\end{equation}
+que es la relación general de los medios isótropos (Boyd, §1.5, p.~53), aquí obtenida para este
+modelo.
+
+\subsubsection*{Por qué se anulan los elementos nulos}
+
+El medio isótropo y centrosimétrico es invariante bajo la reflexión de un solo eje cartesiano,
+$x_a\to-x_a$ (con los otros dos ejes fijos). Bajo esta operación, la componente $a$ de cada vector
+cambia de signo y las otras no. Como el medio no cambia, la relación
+$P_i=\epsilon_0\sum\chi_{ijkl}E_jE_kE_l$ debe valer con el mismo $\chi_{ijkl}$ antes y después. Un
+elemento en el que el índice $a$ aparece un número \emph{impar} de veces entre $i,j,k,l$ queda
+multiplicado por $(-1)^{\text{impar}}=-1$ en el sistema reflejado, de modo que
+$\chi_{ijkl}=-\chi_{ijkl}=0$.
+
+Físicamente, en el modelo del oscilador la fuerza restauradora
+$\mathbf F=-mb\,(\tilde{\mathbf r}\cdot\tilde{\mathbf r})\,\tilde{\mathbf r}$ apunta siempre a lo largo del
+desplazamiento $\tilde{\mathbf r}$ y su módulo, $|\tilde{\mathbf r}|^2$, no distingue el signo de ninguna
+componente. Por tanto, la fuerza a lo largo de $a$ es impar en $r_a$ y par en las otras componentes. Un
+campo cuyas componentes $E_j,E_k,E_l$ no incluyen a $a$ un número impar de veces no puede generar
+una polarización neta a lo largo de $a$: la respuesta sería impar en un eje que el campo no
+distingue.
+
+\subsubsection*{Por qué hay elementos fuera de la diagonal}
+
+La fuerza restauradora no lineal $\mathbf F\propto|\mathbf r|^2\mathbf r$ \emph{acopla} las
+componentes del movimiento: un desplazamiento en $y$ cambia $|\mathbf r|^2=x^2+y^2+z^2$ y, con él, la
+``rigidez'' efectiva que ve el movimiento en $x$. Por eso un campo en $y$ modifica la respuesta en
+$x$: $P_x\propto\chi_{1122}E_xE_yE_y$ es no nulo aunque no haya campo en $x$ que se oponga. Isotropía
+no significa que el tensor sea diagonal; significa que es invariante bajo rotaciones, y el tensor de
+rango~4 isótropo más general es justamente una combinación de los tres productos de deltas.
+
+\emph{Comprobación con una rotación.} Sea $\mathbf E=E_1\hat x+E_2\hat y$. De los elementos no
+nulos,
+\[
+P_x=\epsilon_0\left[\chi_{1111}E_1^3+(\chi_{1122}+\chi_{1212}+\chi_{1221})E_1E_2^2\right],
+\]
+y de igual manera $P_y=\epsilon_0[\chi_{1111}E_2^3+(\chi_{2211}+\chi_{2121}+\chi_{2112})E_2E_1^2]$.
+Con la notación $S=\chi_{1122}+\chi_{1212}+\chi_{1221}=\chi_{2211}+\chi_{2121}+\chi_{2112}$ (igual para ambos por la
+isotropía), un campo de amplitud $E$ a lo largo de $\hat x$ ($E_1=E$, $E_2=0$) da $P_\parallel=\epsilon_0\chi_{1111}E^3$.
+Si se gira el campo a $\hat x+\hat y$, $E_1=E_2=E/\sqrt2$, se obtiene
+\[
+P_x=P_y=\epsilon_0\frac{E^3}{2\sqrt2}\left(\chi_{1111}+S\right),
+\qquad
+P_\parallel=\frac{P_x+P_y}{\sqrt2}=\epsilon_0\frac{E^3}{2}\left(\chi_{1111}+S\right),
+\qquad
+P_\perp=\frac{P_x-P_y}{\sqrt2}=0 .
+\]
+Un medio isótropo no distingue entre ambas direcciones, así que $P_\parallel$ debe ser el mismo:
+$\tfrac12(\chi_{1111}+S)=\chi_{1111}$, es decir $S=\chi_{1111}$, que es exactamente la ec.~(\ref{eq:iso}).
+Sin los términos fuera de la diagonal ($S=0$) esta condición fallaría.
+
+%---------------------------------------------------------------------
+\subsection{Problema 6: verificación de $d_{\rm eff}$ (ecs.\ 1.5.30a y 1.5.30b)}
+%---------------------------------------------------------------------
+
+\emph{Verifique las ecs.~(1.5.30a) y (1.5.30b).} (Boyd, p.~64.) Se trata de un cristal de clase 3m,
+uniaxial negativo, con $d_{\rm eff}=d_{31}\sin\theta-d_{22}\cos\theta\sin3\phi$ para el tipo~I y
+$d_{\rm eff}=d_{22}\cos^2\theta\cos3\phi$ para el tipo~II.
+
+\paragraph{Matriz $d_{il}$.} Para la clase 3m, la Fig.~1.5.3 de Boyd (con la simetría de Kleinman
+$d_{15}=d_{31}$) da
+\[
+[d_{il}]=\begin{pmatrix}0&0&0&0&d_{31}&-d_{22}\\-d_{22}&d_{22}&0&d_{31}&0&0\\d_{31}&d_{31}&d_{33}&0&0&0\end{pmatrix}.
+\]
+
+\paragraph{Geometría.} La dirección de propagación es
+$\hat{\mathbf k}=(\sin\theta\cos\phi,\sin\theta\sin\phi,\cos\theta)$, con $\theta$ medido desde el eje
+óptico $z$ y $\phi$ el azimut desde el plano $xz$. La polarización ordinaria es perpendicular a
+$\hat{\mathbf k}$ y a $\zh$; la extraordinaria está en el plano $\hat{\mathbf k}$--$\zh$ y es perpendicular a
+$\hat{\mathbf k}$:
+\[
+\oz=(\sin\phi,\,-\cos\phi,\,0),\qquad
+\ez=(-\cos\theta\cos\phi,\,-\cos\theta\sin\phi,\,\sin\theta).
+\]
+Ortonormalidad: $|\oz|^2=\sin^2\phi+\cos^2\phi=1$; $|\ez|^2=\cos^2\theta(\cos^2\phi+\sin^2\phi)+\sin^2\theta=1$;
+$\oz\cdot\ez=-\sin\phi\cos\theta\cos\phi+\cos\phi\cos\theta\sin\phi=0$;
+$\oz\cdot\hat{\mathbf k}=\sin\theta(\sin\phi\cos\phi-\cos\phi\sin\phi)=0$;
+$\ez\cdot\hat{\mathbf k}=-\cos\theta\sin\theta\cos^2\phi-\cos\theta\sin\theta\sin^2\phi+\sin\theta\cos\theta=0$.
+Se desprecia el pequeño ángulo de walk-off entre $\Ev$ y $\Dv$ en la onda extraordinaria.
+
+\paragraph{Definición.} $d_{\rm eff}=\ez_3\cdot[d]\cdot\mathbf c(\ez_1,\ez_2)$, donde $\ez_{1,2,3}$ son las
+polarizaciones de las dos ondas incidentes y de la generada, y $\mathbf c(\mathbf a,\mathbf b)$ es el
+vector columna de la ec.~(1.5.27):
+\[
+\mathbf c(\mathbf a,\mathbf b)=\left(a_xb_x,\ a_yb_y,\ a_zb_z,\ a_yb_z+a_zb_y,\ a_xb_z+a_zb_x,\ a_xb_y+a_yb_x\right)^{\!T}.
+\]
+(Los factores numéricos 2 o 4 de las ecs.~1.5.27--1.5.29 son parte de la convención de
+$d_{\rm eff}$ y no afectan la dependencia angular.)
+
+\subsubsection*{Tipo I (uniaxial negativo): $o+o\to e$}
+
+Con $\mathbf a=\mathbf b=\oz$:
+\[
+\mathbf c(\oz,\oz)=(\sin^2\phi,\ \cos^2\phi,\ 0,\ 0,\ 0,\ -2\sin\phi\cos\phi)^T .
+\]
+Multiplicando por $[d]$ fila a fila:
+\begin{align*}
+P_x&\propto-d_{22}\,(-2\sin\phi\cos\phi)=d_{22}\sin2\phi,\\
+P_y&\propto-d_{22}\sin^2\phi+d_{22}\cos^2\phi=d_{22}\cos2\phi,\\
+P_z&\propto d_{31}(\sin^2\phi+\cos^2\phi)=d_{31}.
+\end{align*}
+Proyectando sobre $\ez$:
+\begin{align*}
+d_{\rm eff}&=-\cos\theta\cos\phi\,d_{22}\sin2\phi-\cos\theta\sin\phi\,d_{22}\cos2\phi+\sin\theta\,d_{31}\\
+&=-d_{22}\cos\theta\,(\cos\phi\sin2\phi+\sin\phi\cos2\phi)+d_{31}\sin\theta\\
+&=\boxed{d_{31}\sin\theta-d_{22}\cos\theta\sin3\phi}
+\end{align*}
+porque $\sin(2\phi+\phi)=\sin2\phi\cos\phi+\cos2\phi\sin\phi$. Es la ec.~(1.5.30a).
+
+\subsubsection*{Tipo II: $e+o\to e$}
+
+Con $\mathbf a=\ez$ y $\mathbf b=\oz$ las componentes de la columna son:
+\begin{align*}
+xx&=(-\cos\theta\cos\phi)(\sin\phi)=-\cos\theta\sin\phi\cos\phi,\\
+yy&=(-\cos\theta\sin\phi)(-\cos\phi)=+\cos\theta\sin\phi\cos\phi,\\
+zz&=\sin\theta\cdot0=0,\\
+yz+zy&=0+\sin\theta(-\cos\phi)=-\sin\theta\cos\phi,\\
+xz+zx&=0+\sin\theta\sin\phi=\sin\theta\sin\phi,\\
+xy+yx&=(-\cos\theta\cos\phi)(-\cos\phi)+(-\cos\theta\sin\phi)(\sin\phi)=\cos\theta\cos2\phi.
+\end{align*}
+Entonces
+\begin{align*}
+P_x&\propto d_{31}\,(xz{+}zx)-d_{22}\,(xy{+}yx)=d_{31}\sin\theta\sin\phi-d_{22}\cos\theta\cos2\phi,\\
+P_y&\propto-d_{22}\,xx+d_{22}\,yy+d_{31}\,(yz{+}zy)=2d_{22}\cos\theta\sin\phi\cos\phi-d_{31}\sin\theta\cos\phi
+=d_{22}\cos\theta\sin2\phi-d_{31}\sin\theta\cos\phi,\\
+P_z&\propto d_{31}(xx+yy)+d_{33}\,zz=0 .
+\end{align*}
+Proyectando sobre $\ez$:
+\begin{align*}
+d_{\rm eff}&=-\cos\theta\cos\phi\,(d_{31}\sin\theta\sin\phi-d_{22}\cos\theta\cos2\phi)
+-\cos\theta\sin\phi\,(d_{22}\cos\theta\sin2\phi-d_{31}\sin\theta\cos\phi)\\
+&=d_{22}\cos^2\theta\,(\cos\phi\cos2\phi-\sin\phi\sin2\phi)
++d_{31}\sin\theta\cos\theta\,(-\sin\phi\cos\phi+\sin\phi\cos\phi)\\
+&=\boxed{d_{22}\cos^2\theta\cos3\phi}
+\end{align*}
+usando $\cos(2\phi+\phi)=\cos2\phi\cos\phi-\sin2\phi\sin\phi$. Es la ec.~(1.5.30b). Los términos en
+$d_{31}$ se cancelan entre sí, y $d_{33}$ no aparece nunca: en el tipo~I porque $\oz\oz$ no
+tiene componente $zz$, y en el tipo~II porque $zz=0$ (la onda ordinaria no tiene componente $z$).
+
+\subsubsection*{Comentarios y comprobación numérica}
+
+\begin{itemize}
+\item La periodicidad $3\phi$ refleja el eje ternario de la clase 3m: $d_{\rm eff}$ se repite cada
+$120^\circ$ de azimut.
+\item El signo global depende de la elección del sentido de $\oz$ y $\ez$ (una convención); lo físico es
+la dependencia angular y los valores relativos de $d_{22}$ y $d_{31}$.
+\item Comprobación numérica: con $d_{22},d_{31},d_{33}$ aleatorios y 1000 direcciones $(\theta,\phi)$
+aleatorias, la discrepancia máxima entre el cálculo matricial directo y las ecs.~(1.5.30a,b) fue
+$2.4\times10^{-16}$ (error de redondeo; \texttt{numeros.py}).
+\item La Fig.~\ref{fig:p3} muestra $d_{\rm eff}$ para la proustita ($d_{22}=\SI{18}{pm/V}$,
+$d_{31}=\SI{11}{pm/V}$, Tabla~1.5.3 de Boyd). En el tipo~I, a $\theta=0$ el máximo está en $\phi=90^\circ$
+(módulo $120^\circ$); a $\theta=90^\circ$ vale $d_{31}$ para todo $\phi$. El tipo~II se anula en
+$\theta=90^\circ$ por el factor $\cos^2\theta$.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{punto3_deff_3m}
+\caption{Coeficiente no lineal efectivo $d_{\rm eff}$ (pm/V) frente al ángulo azimutal $\phi$
+(grados) para la proustita (clase 3m, $d_{22}=\SI{18}{pm/V}$, $d_{31}=\SI{11}{pm/V}$) y cuatro ángulos
+polares $\theta$ desde el eje óptico. Izquierda: tipo~I ($o+o\to e$). Derecha: tipo~II ($e+o\to e$).}
+\label{fig:p3}
+\end{figure}
+
+%---------------------------------------------------------------------
+\subsection{Problema 9: sutileza de la clase 432}
+%---------------------------------------------------------------------
+
+\emph{Según la Tabla~1.5.2, $\chi^{(2)}$ tiene elementos no nulos para la clase 432, pero según la
+Fig.~1.5.3 $d_{il}$ para esta clase se anula idénticamente. Justifique ambas afirmaciones teniendo
+en cuenta explícitamente las restricciones adicionales implícitas en la definición de la matriz
+$d_{il}$.} (Boyd, p.~65.)
+
+\paragraph{Lo que dice la Tabla~1.5.2.} Para la clase 432,
+\[
+\chi_{xyz}=-\chi_{xzy}=\chi_{yzx}=-\chi_{yxz}=\chi_{zxy}=-\chi_{zyx},
+\]
+es decir, 6 elementos no nulos, de los cuales 1 es independiente:
+\[
+\chi^{(2)}_{ijk}=\chi_{xyz}\,\varepsilon_{ijk},
+\]
+con $\varepsilon_{ijk}$ el símbolo de Levi-Civita, totalmente antisimétrico. (Su origen son los ejes
+cuaternarios: la rotación de $90^\circ$ alrededor de $z$, $x\to y$, $y\to-x$, relaciona entre sí los
+elementos con los índices $x$ e $y$ intercambiados y da, por ejemplo, $\chi_{xyz}=-\chi_{yxz}$;
+el resto de la tabla sigue de las rotaciones análogas alrededor de $x$ e $y$.)
+
+\paragraph{Lo que supone la matriz $d_{il}$.} La ec.~(1.5.21)--(1.5.22) define
+$d_{ijk}=\tfrac12\chi^{(2)}_{ijk}$ y la contrae a $d_{il}$ con $l$ en lugar del par $(jk)$. Esa
+contracción de dos índices en uno \emph{supone} que $d_{ijk}=d_{ikj}$ (simetría en los dos últimos
+índices). Esta suposición es legítima en dos casos:
+\begin{enumerate}
+\item[(i)] siempre para la generación de segundo armónico, porque el producto
+$E_j(\omega)E_k(\omega)$ es simétrico en $j,k$ y solo la parte simétrica de $\chi_{ijk}$
+contribuye (simetría de permutación intrínseca con $\omega_n=\omega_m$);
+\item[(ii)] bajo la simetría de Kleinman (medio sin dispersión).
+\end{enumerate}
+
+\paragraph{Reconciliación.} Para 432, $d_{14}=d_{xyz}$ debe ser igual a $d_{xzy}$ por la
+suposición anterior; pero la simetría cristalina exige $\chi_{xyz}=-\chi_{xzy}$. Entonces
+\[
+d_{14}=d_{xyz}=d_{xzy}=-d_{xyz}\;\Longrightarrow\;d_{14}=0,
+\]
+y de igual manera $d_{25}=d_{36}=0$. Por eso la Fig.~1.5.3 muestra $d_{il}\equiv0$ para esta clase.
+Explícitamente, para el segundo armónico,
+\[
+P_x(2\omega)=\epsilon_0\left[\chi_{xyz}E_yE_z+\chi_{xzy}E_zE_y\right]
+=\epsilon_0\chi_{xyz}\left[E_yE_z-E_zE_y\right]=0,
+\]
+y análogamente $P_y(2\omega)=P_z(2\omega)=0$. Un cristal 432 no genera segundo armónico por esta vía aunque $\chi^{(2)}\ne0$.
+
+\paragraph{Ambas afirmaciones son compatibles.} Fuera de SHG y sin Kleinman, la susceptibilidad
+$\chi_{xyz}(\omega_3;\omega_1,\omega_2)$ de 432 sí produce respuesta con dos campos distintos.
+La polarización a $\omega_3=\omega_1+\omega_2$ es la suma de las dos permutaciones de
+$(\omega_1,\omega_2)$:
+\[
+P_i(\omega_3)=\epsilon_0\sum_{jk}\left[\chi_{ijk}(\omega_3;\omega_1,\omega_2)E_j(\omega_1)E_k(\omega_2)
++\chi_{ijk}(\omega_3;\omega_2,\omega_1)E_j(\omega_2)E_k(\omega_1)\right].
+\]
+La simetría de permutación intrínseca es $\chi_{ijk}(\omega_3;\omega_1,\omega_2)=\chi_{ikj}(\omega_3;\omega_2,\omega_1)$.
+Aplicada al segundo término, y renombrando $j\leftrightarrow k$ en la suma,
+\[
+\sum_{jk}\chi_{ikj}(\omega_3;\omega_1,\omega_2)E_j(\omega_2)E_k(\omega_1)
+=\sum_{jk}\chi_{ijk}(\omega_3;\omega_1,\omega_2)E_k(\omega_2)E_j(\omega_1),
+\]
+que es igual al primer término; de ahí el factor 2:
+\[
+P_i(\omega_3)=2\epsilon_0\sum_{jk}\chi_{ijk}(\omega_3;\omega_1,\omega_2)E_j(\omega_1)E_k(\omega_2).
+\]
+Con $\chi_{ijk}=\chi_{xyz}(\omega_3;\omega_1,\omega_2)\,\varepsilon_{ijk}$ (la antisimetría es una
+propiedad de los índices, que no cambia al fijar las frecuencias),
+\[
+P_x(\omega_3)=2\epsilon_0\chi_{xyz}(\omega_3;\omega_1,\omega_2)\left[E_y(\omega_1)E_z(\omega_2)-E_z(\omega_1)E_y(\omega_2)\right],
+\qquad
+\mathbf P(\omega_3)=2\epsilon_0\chi_{xyz}\,\mathbf E(\omega_1)\times\mathbf E(\omega_2),
+\]
+que no es nula si los campos no son paralelos y las frecuencias son distintas. Se anula si los
+campos son paralelos, y se anula si $\omega_1=\omega_2$ con el mismo campo (el caso de SHG
+anterior). Con la simetría de Kleinman (permutación completa de los índices sin atender a las
+frecuencias), $\chi_{xyz}=\chi_{xzy}=-\chi_{xyz}=0$: el elemento resulta proporcional a la dispersión de la
+susceptibilidad, es decir, desaparece en el límite sin dispersión.
+
+\bigskip
+\noindent Así, la tabla se refiere a $\chi^{(2)}_{ijk}$ completo, que puede tener parte antisimétrica en $(j,k)$; la
+matriz $d_{il}$ solo contiene la parte simétrica, que es la relevante para SHG y para el régimen de
+Kleinman. La parte antisimétrica de 432 es no nula pero invisible en $d_{il}$.
+
+%=====================================================================
+\appendix
+\section{Código de las cifras y de las figuras}
+\label{ap:codigo}
+%=====================================================================
+
+\subsection*{Cifras (\texttt{numeros.py})}
+
+Comprueba las cifras de los cuatro puntos: doble refracción (punto~1), KDP (punto~2), estimación
+numérica del problema~2 de Boyd, verificación de $d_{\rm eff}$ del problema~6 y conteo de los
+elementos de $\chi^{(3)}$ del problema~4.
+
+\VerbatimInput[breaklines=true,breakanywhere=true]{numeros.py}
+
+\subsection*{Figuras (\texttt{figuras\_tarea3.py})}
+
+Genera las figuras \ref{fig:p1}, \ref{fig:p2} y \ref{fig:p3}.
+
+\VerbatimInput[breaklines=true,breakanywhere=true]{figuras_tarea3.py}
+
+\end{document}
