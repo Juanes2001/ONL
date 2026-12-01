@@ -3,6 +3,65 @@
 Registro de cada sesión de trabajo en el repositorio: qué se hizo, qué decisiones se tomaron y
 qué queda pendiente. La entrada más reciente va arriba.
 
+## 2026-11-29 (domingo) — paso12: XPM y FWM estimulada con tres modos acoplados
+
+### Hecho
+- `anillo_nl_v1/pasos/paso12_xpm_fwm.py` (añadido a `main.py`). RK4 de bomba dinámica, señal e
+  idler con todos los términos Kerr. VALIDACION OK:
+  - coeficientes Kerr por FFT (error 7.6e-15);
+  - η_FWM débil, 0.50 %;
+  - solución lineal exacta, 6e-7;
+  - XPM = 2× SPM, ±0.5 %;
+  - tasa paramétrica, error ≤ 4e-4.
+- Resultado nuevo: η_FWM = 4η²ρ²/[(1−ρ²)²+u²]. En dispersión normal η ≤ η² (−6 dB en acoplo crítico)
+  y el Kerr estrecha la banda (×0.775 en ρ = 0.5).
+- Óptimo de radio para la resonancia vecina con P_p = 30 mW: R ≈ 29 µm (W 1.5, −13.4 dB).
+- Figura central `ancho_banda_fwm_vs_dispersion_y_radio`; detalle en `ESTADO.md` §3-bis.
+
+### Pendiente
+- Llevar la fórmula exacta, la cota y el óptimo de radio al PDF de teoría (§6).
+- Lecturas O5 (Absil 2000, Turner 2008).
+- Marcar O2–O4 como hechas en el plan corto.
+- LLE (O8).
+- Fecha de la exposición y commit (decide Juanes).
+
+### Taller 3 (misma sesión)
+- `talleres/taller-03-anisotropia-electrooptica-chi/`: `Tarea_3_ONL.pdf` (15 pp., redactó documentalista),
+  `numeros.py`, `figuras_tarea3.py` y `figuras/`. Puntos: Saleh 6.3-3 (θ_o = 18.895°, θ_e = 18.786°,
+  rayo e 18.658°), KDP con E en x (la condición correcta es tan 2θ; el enunciado imprime tan θ) y
+  Boyd cap. 1, problemas 2, 4, 6 y 9.
+- Pendiente: Juanes revisa el PDF; las páginas citadas de Boyd/Saleh salen de los apuntes, no del libro.
+
+## 2026-11-27 (viernes) — Cierre de las órdenes 1–3: ajustes de validación y documentación
+
+### Hecho
+- **Validación del FSR refinada (paso10):** el FSR se interpola en 1553.66 nm (FSR local por diferencias entre resonancias vecinas), la misma λ del FDTD 3D de la tesis. Queda 10.268 nm frente a 10.264 nm, es decir **+0.04 %**. La cifra de +0.58 % que se había informado salía de comparar en la resonancia más cercana (1557.26 nm), y el FSR crece con λ². Se volvieron a correr paso10 y paso11 (`python3 main.py`), y los dos pasan la validación.
+- **`anillo_nl_v1/ESTADO.md`:** se llenaron las casillas de realce de potencia (P_circ/P_in = 394, 143, 72 y 36) y se quitó la nota de casillas vacías. Todas sus cifras se comprobaron contra los `salida.json`.
+- **Bitácora:** se revisó la de 2026-11-26 (ya tiene la cifra de +0.04 %) y se marcaron como obsoletos los pendientes de la línea de supercontinuo en la entrada de 2026-11-25.
+
+### Pendiente
+- **paso12** (núcleo del proyecto, hito R2 del 9 dic): XPM y FWM estimulada con 3 modos acoplados. Hay que validar η_FWM = 4η²ρ²/(1+(2Δ/κ)²), el factor 2 de la XPM y el ancho de banda frente a dispersión y radio. Se espera la confirmación de Juanes antes de arrancar.
+- **O5:** lecturas de FWM y XPM en anillos (Absil 2000, Turner 2008; referencias por verificar), a cargo de documentalista. Si no son de acceso abierto, Juanes las descarga a `por-leer/`.
+- **O6:** FDE curvo cuando el Lumerical esté libre de la tesis. **O8:** LLE (fase 2).
+- **Confirmar la fecha de la exposición final** (el plan supone el 17 dic).
+- **Correcciones de la línea anterior** (PDF explicativo y `seccion_v1/ESTADO.md`, vía documentalista): ancho de Dudley +27 %, error de escala de B 1–4 %, salida drop de la Fig. 3, entrada de B sin modelar y W = 0.85 µm del anillo de la tesis en la §1.
+- **Commit:** nada posterior a `4b4b439` tiene commit (`proyecto-final/anillos-no-lineal/`, `proyecto-final/simulaciones/anillo_nl_v1/`, esta bitácora). Se hace cuando Juanes lo pida, y sin push.
+
+## 2026-11-26 (jueves) — Órdenes 1–3 del plan de anillos: estudio anillo_nl_v1, paso10 y paso11
+
+### Hecho
+- **Estudio `proyecto-final/simulaciones/anillo_nl_v1/`** (nuevo): copia la infraestructura de `seccion_v1` (`comun/`, `main.py`); todo Python, sin Lumerical; usa las tablas FDE de la guía recta de `seccion_v1/paso02`. Estado completo en su `ESTADO.md`.
+- **Arreglo de infraestructura:** `comun/almacen.py` lee/escribe JSON con `encoding="utf-8"` (el Python de Windows usaba cp1252 y reventaba con caracteres como ≈). `seccion_v1` conserva la versión antigua.
+- **paso10_dispersion_anillo** (✔, ~10 s): resonancias por β(ω_μ)L = 2π(m₀+μ), D_k por ajuste en ±15 THz, 120 casos. Validación OK: FSR W 0.8 en agua, R 18.2372 µm = 10.268 nm en 1553.66 nm frente a 10.264 nm del FDTD 3D de la tesis (+0.04 %; la versión que comparaba en 1557.26 nm daba +0.58 % por el escalado del FSR con λ²); D₂ por resonancias frente a −(c/n_g)D₁²β₂: peor 0.86 %. 8 casos no confiables (TM0 en agua, W 1.8 y 2.2 µm, por cruces de modos). R = 100 µm, TE0: D₂/2π = −82.5 / −51.3 / −29.6 / −26.0 MHz en SiO₂ y −79.3 / −42.9 / −23.2 / −21.8 en agua (W 0.8 / 1.0 / 1.5 / 2.2 µm); semi-ancho de FWM con Q_L = 10⁵: ±6.5–11.5 nm (SiO₂) y ±6.5–12.4 nm (agua). Guías anchas y agua dan la dispersión menos normal; por encima de W ≈ 1.8 µm se satura. TM0 es 3–4 veces más normal.
+- **paso11_spm_biestabilidad** (✔, ~33 s): cúbica estacionaria, estabilidad de un modo y RK4 con barrido lento ida y vuelta. Validación OK: f² crítico 1.5396 = 8/(3√3); saltos frente a pliegues con errores de −0.056 a +0.064 en ζ (tolerancia 0.08; retraso sistemático del barrido). Umbrales (P_th / biestabilidad mínima 1.54 P_th): sensor de la tesis en agua 16.3 W / 25.0 W (FWHM 162 pm, realce 19); SiO₂ crítico Q_L = 1.87e5: W 1.0 R 18.24 µm 45.2 / 69.5 mW; W 1.5 R 100 µm 297 / 457 mW; W 1.5 R 200 µm 593 / 912 mW.
+- **Hito R1 (2 dic) cumplido por adelantado:** mapa D₂(W, cladding) ✔ y biestabilidad validada ✔.
+
+### Pendiente
+- **paso12:** XPM y FWM con 3 modos acoplados; validar η_FWM = 4η²ρ²/(1+(2Δ/κ)²).
+- Lecturas de FWM/XPM en anillos (O5).
+- FDE curvo (O6) cuando el Lumerical esté libre.
+- Supuestos abiertos: guía recta, n_g² en g, n₂ de Porcel (umbrales 3.6× mayores), Q_int y acoplo crítico supuestos, sin termo-óptico, estabilidad solo del mismo modo (LLE pendiente).
+
 ## 2026-11-25 (miércoles) — Agentes de apoyo: documentalista y archivista
 
 - Se crearon `.claude/agents/documentalista.md` (Sonnet: lectura y redacción de documentos) y `.claude/agents/archivista.md` (Haiku: mover archivos, nunca borra).
@@ -11,9 +70,15 @@ qué queda pendiente. La entrada más reciente va arriba.
 - **GDS conceptuales de A y B:** `proyecto-final/gds-arquitecturas/` (`generar_gds.py`, `figuras_gds.py`; capas genéricas, sin PDK). Hallazgos: en B la entrada (punta + divisor + brazos, 0.62 mm de óxido) acumula hasta ~8 rad de fase no lineal antes del analito, y eso no está en paso07/08; en A, paso09 usó el anillo con W = 0.8 µm y R = 18.35 µm, y el FDTD de la tesis es 850 nm y 18.2372 µm; la Fig. 3 del PDF dibuja mal la salida drop (sale hacia atrás).
 - Por corregir en PDF y ESTADO.md: ancho de Dudley +27 % (no 10 %); error de escala de B 1–4 % (no 0.5 %).
 
+- **Cambio de enfoque (pedido del profesor):** el proyecto pasa de supercontinuo en guía para sensado a **fenómenos no lineales dentro de anillos de Si₃N₄** (SPM, XPM, FWM estimulada por debajo del umbral; fase 2: oscilación/peines en dispersión normal con acoplo de modos). La línea anterior quedó cerrada en el commit `4b4b439`.
+- Documentos nuevos en `proyecto-final/anillos-no-lineal/`: `teoria-y-plan-anillos-no-lineales.tex/.pdf` (18 pp., teoría con derivaciones, cifras de `codigo/estimaciones.py`, plan 26 nov – 17 dic), `plan-accion-anillos-no-lineales.md` (versión corta) y `codigo/figuras_teoria.py` (figuras ilustrativas en `figuras/`). Fecha de la exposición por confirmar.
+
+- Se revisó el estado del arte de no linealidades en anillos y se propusieron tres opciones. Juanes eligió la **opción 3, empezando por la 1**: primero SPM, XPM y FWM por debajo del umbral, y después la fase 2.
+
 ### Pendiente
-- Semana 2: variante de dos tramos (generar en óxido + tramo corto con analito).
-- Semana 3 (ver pendientes de la entrada 2026-11-23).
+- ~~Semana 2: variante de dos tramos (generar en óxido + tramo corto con analito).~~ Obsoleto por el cambio de enfoque.
+- ~~Semana 3 (ver pendientes de la entrada 2026-11-23).~~ Obsoleto por el cambio de enfoque.
+- Los pendientes vigentes están en la entrada de 2026-11-27.
 
 ## 2026-11-23 (lunes) — Semana 2: mapa de diseño de B, robustez a la energía y arquitectura A
 

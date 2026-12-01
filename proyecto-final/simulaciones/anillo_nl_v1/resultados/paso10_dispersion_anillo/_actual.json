@@ -1,0 +1,42 @@
+{
+  "actual": "c9d4b7b421506d2f",
+  "firmas": {
+    "c9d4b7b421506d2f": {
+      "generado": "2026-11-26T14:58:26-05:00",
+      "config": {
+        "CLADDINGS": [
+          "sio2",
+          "analito"
+        ],
+        "POLS": [
+          "te",
+          "tm"
+        ],
+        "R_UM": [
+          18.2372,
+          50.0,
+          100.0,
+          200.0
+        ],
+        "Q_L": [
+          10000.0,
+          100000.0,
+          187000.0
+        ],
+        "LAMBDA0_NM": 1550.0,
+        "VENTANA_THZ": 15.0,
+        "GRADO": 5,
+        "VALIDACION": {
+          "W_UM": 0.8,
+          "CLAD": "analito",
+          "R_UM": 18.2372,
+          "FSR_REF_NM": 10.264,
+          "LAMBDA_REF_NM": 1553.66,
+          "TOL_FSR": 0.01,
+          "TOL_D2": 0.02
+        },
+        "PERFIL": "completo"
+      }
+    }
+  }
+}

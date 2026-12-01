@@ -1,0 +1,718 @@
+\documentclass[10pt]{article}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs,array,tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[letterpaper,margin=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{caption}
+\usepackage{needspace}
+\usepackage{hyperref}
+\usepackage{xurl}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue!50!black}
+\graphicspath{{figuras/}}
+\captionsetup{font=small,labelfont=bf}
+
+\definecolor{tema}{RGB}{20,60,120}
+\definecolor{caja}{RGB}{235,241,250}
+\definecolor{idea}{RGB}{245,245,235}
+\definecolor{alerta}{RGB}{170,30,30}
+\titleformat{\section}{\Large\bfseries\color{tema}}{\thesection.}{0.5em}{}[\vspace{-0.4ex}\color{tema}\rule{\linewidth}{0.8pt}]
+\titleformat{\subsection}{\large\bfseries\color{tema}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{tema}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{3ex}{1.5ex}
+\titlespacing*{\subsection}{0pt}{2.2ex}{0.8ex}
+\setlist{itemsep=0.3ex,topsep=0.6ex,leftmargin=1.5em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.8ex}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small ONL 2026-II --- Proyecto final --- Fenómenos no lineales en anillos de \SiN}
+\rhead{\small p.~\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\headheight}{14pt}
+\setlength{\tabcolsep}{4pt}
+
+\newcommand{\SiN}{Si$_3$N$_4$}
+\newcommand{\um}{\,\textmu m}
+\newcommand{\neff}{n_{\mathrm{eff}}}
+\newcommand{\ngr}{n_{g}}
+\newcommand{\Aeff}{A_{\mathrm{eff}}}
+\newcommand{\ojo}[1]{{\color{alerta}\textbf{Ojo:} #1}}
+\newcommand{\cod}[1]{\texttt{\small #1}}
+\newtcolorbox{clave}[1][]{enhanced,breakable,colback=caja,colframe=tema,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,#1}
+\newtcolorbox{idea}[1][Lo que hay que llevarse]{enhanced,breakable,colback=idea,colframe=black!25,boxrule=0.4pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,title={#1},coltitle=black,colbacktitle=black!8,fonttitle=\bfseries\small}
+\newtcolorbox{correccion}[1][Corrección]{enhanced,breakable,colback=red!4,colframe=alerta,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,title={#1},fonttitle=\bfseries\small}
+
+\let\oldsection\section
+\renewcommand{\section}{\Needspace{9\baselineskip}\oldsection}
+\newcommand{\hb}{\hbar}
+\newcommand{\etaFWM}{\eta_{\mathrm{FWM}}}
+\newcommand{\Pth}{P_{\mathrm{th}}}
+\newcommand{\tR}{t_R}
+\newcommand{\Dint}{D_{\mathrm{int}}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries\color{tema} Fenómenos no lineales dentro de anillos resonadores de \SiN}\\[0.6ex]
+{\large Teoría paso a paso y plan de trabajo: SPM, XPM y mezcla de cuatro ondas con la dispersión como perilla}\\[1ex]
+{\small Óptica No Lineal 2026-II --- Proyecto final --- estudio previsto \cod{proyecto-final/simulaciones/anillo\_nl\_v1/} --- 2026-11-25 (revisado el 2026-11-29)}
+\end{center}
+
+\begin{clave}
+\textbf{Qué cambió.} El 2026-11-25 el profesor pidió cambiar el enfoque del proyecto: ya no es supercontinuo en una guía para sensado (esa línea quedó cerrada en el commit \cod{4b4b439}), sino \textbf{fenómenos no lineales dentro de anillos resonadores de \SiN{}} (400~nm de espesor, 1550~nm), \emph{jugando con la dispersión} del anillo.
+
+\textbf{Objetivo.} Entender y simular, en este orden, (fase~1) SPM, XPM y FWM estimulada \emph{por debajo del umbral} de oscilación, y (fase~2, si alcanza el tiempo) oscilación paramétrica y peines de frecuencia en dispersión normal con acoplo de modos. El hilo conductor es la pregunta: \emph{¿cómo decide la dispersión del anillo qué fenómeno se ve, con cuánta eficiencia y en qué ancho de banda?}
+
+\textbf{Una frase por fenómeno.}
+\begin{itemize}
+\item \textbf{SPM:} la potencia que se acumula en el anillo corre su propia resonancia hacia el rojo; la lorentziana se inclina y aparece biestabilidad.
+\item \textbf{XPM:} la potencia de una bomba corre la resonancia de \emph{otra} onda, el doble que la suya propia.
+\item \textbf{FWM estimulada:} dos fotones de bomba se convierten en una señal y un idler; la dispersión decide si el idler cae sobre una resonancia (eficiente) o fuera de ella (suprimido).
+\item \textbf{Oscilación paramétrica (fase 2):} cuando la ganancia paramétrica iguala la pérdida, la FWM arranca sola; en dispersión normal necesita ayuda (cruce de modos).
+\end{itemize}
+\end{clave}
+
+{\setlength{\parskip}{0pt}\tableofcontents}
+
+%=====================================================================
+\section{El anillo lineal como punto de partida}
+
+\subsection{Un modo del anillo es un oscilador amortiguado y bombeado}
+
+Se usa la convención $\tilde E\propto e^{-i\omega t}$. Sea $a(t)$ la amplitud de un modo del anillo, normalizada de modo que $|a|^2$ sea el \textbf{número de fotones} almacenados. Sin pérdidas ni bombeo, el modo oscila a su frecuencia de resonancia $\omega_0$:
+\begin{equation}
+\frac{da}{dt} = -i\omega_0\,a .
+\end{equation}
+Si la energía del modo decae a la tasa total $\kappa$, es decir $|a|^2\propto e^{-\kappa t}$, la amplitud decae a $\kappa/2$:
+\begin{equation}
+\frac{da}{dt} = -\Big(i\omega_0+\frac{\kappa}{2}\Big)a .
+\end{equation}
+Un campo de bombeo $s_{in}(t)\,e^{-i\omega_p t}$ entra por el bus. La normalización $|s_{in}|^2=P_{in}/\hb\omega$ hace de $|s_{in}|^2$ un flujo de fotones por segundo. El campo entra al modo con un coeficiente proporcional a $\sqrt{\kappa_{ex1}}$, donde $\kappa_{ex1}$ es la tasa a la que el modo se escapa hacia el bus (justificación en la \S\ref{sec:balance}). Pasando al sistema de referencia que rota a la frecuencia del láser, $a\to a\,e^{-i\omega_p t}$ (la derivada produce $-i\omega_p a$), queda
+\begin{equation}
+\boxed{\;\frac{da}{dt} = -\Big(\frac{\kappa}{2}+i\delta\Big)a + \sqrt{\kappa_{ex1}}\,s_{in},\qquad \delta=\omega_0-\omega_p,\qquad |s_{in}|^2=\frac{P_{in}}{\hb\omega}\;}
+\label{eq:cme1}
+\end{equation}
+con $\delta>0$ cuando el láser está al rojo de la resonancia. La tasa total de pérdida reúne tres canales:
+\begin{equation}
+\kappa=\kappa_0+\kappa_{ex1}+\kappa_{ex2}=\frac{\omega_0}{Q_L},\qquad \kappa_0=\alpha\,\frac{c}{n_g},\qquad \eta=\frac{\kappa_{ex1}}{\kappa}.
+\end{equation}
+Aquí $\kappa_0$ son las pérdidas intrínsecas (el coeficiente de atenuación en potencia $\alpha$ por la velocidad de grupo $c/n_g$: la energía viaja a $v_g$ y pierde la fracción $\alpha\,dz$ por cada $dz$ que avanza), $\kappa_{ex1}$ el acoplo al bus de entrada, $\kappa_{ex2}$ el acoplo al puerto \emph{drop} (si no hay puerto drop, $\kappa_{ex2}=0$: anillo \emph{all-pass}), $Q_L$ el factor de calidad cargado y $\eta$ la fracción de la pérdida que es acoplo de entrada.
+
+\textbf{Salidas} (fuente: fichas del grupo~03, Chembo 2016 y Herr--Tikan 2026, sección ``LLE add-drop recomendada'' de \cod{proyecto-final/lecturas/2026-11-19/03-teoria-microanillos/\_resumen-grupo.md}):
+\begin{equation}
+s_{thr}=s_{in}-\sqrt{\kappa_{ex1}}\,a,\qquad s_{drop}=\sqrt{\kappa_{ex2}}\,a,\qquad P=\hb\omega|s|^2 .
+\end{equation}
+
+\subsection{Comprobación de la conservación de la energía}
+\label{sec:balance}
+
+En el estado estacionario con $\delta=0$, la ec.~\eqref{eq:cme1} da $0=-(\kappa/2)a+\sqrt{\kappa_{ex1}}s_{in}$, o sea $a=2\sqrt{\kappa_{ex1}}\,s_{in}/\kappa$. Entonces:
+\begin{align}
+|s_{thr}|^2 &= |s_{in}|^2\Big(1-\frac{2\kappa_{ex1}}{\kappa}\Big)^2=|s_{in}|^2(1-2\eta)^2,\\
+|s_{drop}|^2 &= \kappa_{ex2}\frac{4\kappa_{ex1}}{\kappa^2}|s_{in}|^2 = 4\eta\,\eta_2\,|s_{in}|^2,\qquad \eta_2=\frac{\kappa_{ex2}}{\kappa},\\
+\kappa_0|a|^2 &= 4\eta\,\eta_0\,|s_{in}|^2,\qquad \eta_0=\frac{\kappa_0}{\kappa}.
+\end{align}
+Como $\eta_0+\eta_2=1-\eta$, la suma es $(1-2\eta)^2+4\eta(1-\eta)=1-4\eta+4\eta^2+4\eta-4\eta^2=1$: \emph{la potencia que entra es igual a la que sale por el through, por el drop y por las pérdidas}. Esa es la razón por la que el coeficiente de entrada es $\sqrt{\kappa_{ex1}}$ y el de salida también: con otro valor la suma no daría~1. Con $\kappa_{ex2}=0$ y $\eta=1/2$ (acoplo crítico, $\kappa_{ex1}=\kappa_0$) se anula $s_{thr}$.
+
+\subsection{Estado estacionario: la lorentziana}
+
+Con $d a/dt=0$ en la ec.~\eqref{eq:cme1}, $a=\sqrt{\kappa_{ex1}}\,s_{in}/(\kappa/2+i\delta)$ y
+\begin{equation}
+\boxed{\;|a|^2=\frac{\kappa_{ex1}\,|s_{in}|^2}{\kappa^2/4+\delta^2}\;}
+\label{eq:lorentz}
+\end{equation}
+una lorentziana de ancho total (a media altura) $\kappa$ en $\delta$. En resonancia $|a|^2_{max}=4\kappa_{ex1}|s_{in}|^2/\kappa^2$.
+
+\subsection{Tiempo de ida y vuelta, potencia circulante y realce}
+
+El perímetro es $L=2\pi R$; la luz tarda $t_R=n_gL/c$ en dar una vuelta y el \emph{rango espectral libre} (FSR, en rad/s) es
+\begin{equation}
+D_1=\frac{2\pi}{t_R}=\frac{c}{n_gR},\qquad \text{finesse }\ \mathcal F=\frac{D_1}{\kappa}.
+\end{equation}
+Cada fotón pasa por cualquier punto del anillo una vez por vuelta, así que la \textbf{potencia circulante} es la energía almacenada dividida por $t_R$:
+\begin{equation}
+P_c=\frac{\hb\omega\,|a|^2}{t_R}.
+\end{equation}
+\textbf{Derivación del realce en resonancia.} Con $\delta=0$ y $P_{in}=\hb\omega|s_{in}|^2$:
+\begin{align}
+\frac{P_c}{P_{in}}&=\frac{|a|^2_{max}}{t_R|s_{in}|^2}=\frac{4\kappa_{ex1}}{\kappa^2\,t_R}=\frac{4\eta}{\kappa\,t_R}\quad(\kappa_{ex1}=\eta\kappa).
+\end{align}
+Como $\mathcal F=D_1/\kappa=2\pi/(\kappa t_R)$, se tiene $1/(\kappa t_R)=\mathcal F/2\pi$ y
+\begin{equation}
+\boxed{\;\frac{P_c}{P_{in}}=\frac{4\eta}{\kappa t_R}=\frac{2\eta}{\pi}\,\mathcal F\;}
+\end{equation}
+Una finesse de cientos da un realce de decenas a cientos: este realce es lo que hace que, con decenas de mW de bombeo, circulen decenas de W dentro del anillo, y por eso los efectos no lineales se disparan.
+
+\subsection{Relación con el coeficiente de acoplo de campo $\kappa_c$ de la tesis}
+
+La tesis describe el acoplador por el coeficiente de campo por vuelta $\kappa_c$ (la fracción de \emph{potencia} acoplada por vuelta es $\kappa_c^2$). Si en cada vuelta se pierde por el acoplo la fracción $\kappa_c^2$ de la energía, la tasa de pérdida por acoplo es esa fracción dividida por el tiempo de una vuelta:
+\begin{equation}
+\kappa_{ex}=\frac{\kappa_c^2}{t_R}.
+\end{equation}
+Esta es la traducción que se usa para pasar los acoplos de la tesis (p.~ej. $\kappa_c=0.22$ y $0.17$ del anillo sensor) a las tasas $\kappa_{ex1}$, $\kappa_{ex2}$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{fig_a_esquema_anillo}
+\caption{Esquema del anillo add-drop con las magnitudes del modelo de modos acoplados.}
+\label{fig:a}
+\end{figure}
+
+%=====================================================================
+\section{La dispersión del anillo}
+
+\subsection{Resonancias y expansión en serie}
+
+Un modo longitudinal del anillo cumple que la fase acumulada en una vuelta es múltiplo de $2\pi$: $\beta(\omega_\mu)L=2\pi(m_0+\mu)$, donde $\beta(\omega)=\neff(\omega)\,\omega/c$ es la constante de propagación del modo guiado, $m_0$ el orden azimutal del modo de referencia ($\mu=0$) y $\mu$ el índice relativo. Se parametriza
+\begin{equation}
+\omega_\mu=\omega_0+D_1\mu+\frac{D_2}{2}\mu^2+\frac{D_3}{6}\mu^3+\cdots,\qquad \Dint(\mu)=\omega_\mu-\omega_0-D_1\mu .
+\end{equation}
+$D_1$ es el FSR, $D_2$ la dispersión de segundo orden del \emph{anillo} (en rad/s): resonancias no equiespaciadas.
+
+\subsection{Derivación de $D_2$ a partir de $\beta_2$}
+
+Se expande $\beta(\omega)$ alrededor de $\omega_0$ con $\Delta\omega=\omega_\mu-\omega_0$:
+\begin{equation}
+\beta(\omega_\mu)=\beta_0+\beta_1\Delta\omega+\frac{\beta_2}{2}\Delta\omega^2+\cdots,\qquad \beta_1=\frac{n_g}{c},\quad \beta_0L=2\pi m_0 .
+\end{equation}
+La condición de resonancia, restando $\beta_0L=2\pi m_0$, es
+\begin{equation}
+\beta_1L\,\Delta\omega+\frac{\beta_2L}{2}\Delta\omega^2+\cdots=2\pi\mu .
+\end{equation}
+\emph{Orden uno.} $\Delta\omega^{(1)}=2\pi\mu/(\beta_1L)=D_1\mu$, porque $\beta_1L=n_gL/c=t_R=2\pi/D_1$.\\
+\emph{Orden dos.} Se escribe $\Delta\omega=D_1\mu+\varepsilon$ con $\varepsilon$ pequeño y se sustituye:
+\begin{equation}
+\beta_1L(D_1\mu+\varepsilon)+\frac{\beta_2L}{2}D_1^2\mu^2=2\pi\mu
+\;\Rightarrow\;\beta_1L\,\varepsilon=-\frac{\beta_2L}{2}D_1^2\mu^2
+\;\Rightarrow\;\varepsilon=-\frac{\beta_2}{2\beta_1}D_1^2\mu^2 ,
+\end{equation}
+donde se usó $\beta_1LD_1\mu=2\pi\mu$. Comparando con $\varepsilon=(D_2/2)\mu^2$:
+\begin{equation}
+\boxed{\;D_2=-\frac{D_1^2\,\beta_2}{\beta_1}=-\frac{c}{n_g}\,D_1^2\,\beta_2=-\frac{c^3\,\beta_2}{n_g^3R^2}\;}
+\label{eq:D2}
+\end{equation}
+(fuente del resultado: Herr, Tikan y Kippenberg 2026, Ec.~9; la ficha del grupo~03 señala que Herr 2014 y Brasch 2016 escriben ``$c/n$'' con $n$ el índice del material, pero la relación rigurosa es la de arriba). La última igualdad usa $D_1=c/(n_gR)$.
+
+\textbf{Signo.} $D_2>0$ (el espaciado entre resonancias vecinas crece con la frecuencia: $\omega_{\mu+1}-\omega_\mu=D_1+D_2(\mu+\tfrac12)$) es dispersión \textbf{anómala} ($\beta_2<0$); $D_2<0$ es \textbf{normal} ($\beta_2>0$). Obsérvese en la ec.~\eqref{eq:D2} que, a $\beta_2$ y $n_g$ dados, $D_2\propto1/R^2$: un anillo grande tiene resonancias casi equiespaciadas, pero también un FSR menor.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{fig_b_resonancias_dispersion}
+\caption{Resonancias reales frente a una rejilla equiespaciada para $D_2<0$ (ejemplo con los valores de la tabla de la \S6: $D_2/2\pi=-955.7$~MHz, $\kappa/2\pi=1.03$~GHz). Izquierda: $\Dint(\mu)/2\pi$ (GHz) frente a $\mu$; la banda naranja es el ancho de una resonancia. Derecha: la transmisión de cada resonancia frente a su posición ideal (guiones).}
+\label{fig:b}
+\end{figure}
+
+
+\subsection{Nuestro \SiN{} de 400~nm: dispersión normal en todas las secciones}
+
+Resultado del Hito~1 (\cod{proyecto-final/simulaciones/seccion\_v1/ESTADO.md}, \S1-bis; FDE de Lumerical sobre \emph{guía recta}, 1550~nm, $H=400$~nm). Copia de las filas TE$_0$:
+
+\begin{center}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+modo & $W$ ($\mu$m) / cladding & $D$ (ps/(nm km)) & $\beta_2$ (ps$^2$/km) & $\gamma$ (W$^{-1}$m$^{-1}$) & $\Aeff$ ($\mu$m$^2$) \\
+\midrule
+TE$_0$ & 1.0 / agua ($n=1.33$) & $-700$ & $+893$ & 1.40 & 0.70 \\
+TE$_0$ & 1.5 / agua & $-374$ & $+477$ & 1.14 & 0.86 \\
+TE$_0$ & 2.2 / agua & $-344$ & $+439$ & 0.84 & 1.17 \\
+TE$_0$ & 1.0 / SiO$_2$ & $-805$ & $+1027$ & 1.25 & 0.79 \\
+TE$_0$ & 1.5 / SiO$_2$ & $-465$ & $+593$ & 1.05 & 0.94 \\
+TE$_0$ & 2.2 / SiO$_2$ & $-402$ & $+512$ & 0.78 & 1.26 \\
+\bottomrule
+\end{tabular}
+\end{center}
+($\beta_2\approx-1.275\,D$ a 1550~nm, con $\beta_2$ en ps$^2$/km y $D$ en ps/(nm km); según el ESTADO.) Todas las celdas son $\beta_2>0$, es decir $D_2<0$: dispersión \textbf{normal} (el TM$_0$ es 3 a 4 veces más normal todavía, con $\beta_2$ entre $+1450$ y $+2370$ ps$^2$/km según el mismo ESTADO). El agua hace la dispersión menos normal que el óxido (para $W\ge1.2\ \mu$m, $-20\%$ en $D$).
+
+\subsection{Las ``perillas'' para jugar con la dispersión}
+
+La ec.~\eqref{eq:D2} dice que $D_2$ depende de $\beta_2$ (sección y materiales), de $n_g$ y de $R$. Las perillas disponibles son:
+\begin{enumerate}
+\item \textbf{Ancho $W$.} De $W=1.0$ a $2.2\ \mu$m con óxido, $\beta_2$ baja de $+1027$ a $+512$~ps$^2$/km (tabla). Más ancho: menos normal.
+\item \textbf{Cladding} (óxido, agua, aire). El agua reduce $D$ un 20\% frente al óxido (ESTADO). Diakonov et al.\ 2024 (800~nm, simulación lineal) encuentran que con agua ``la concavidad de la dispersión de segundo orden aumenta significativamente'' respecto al óxido, y Moille et al.\ 2025 muestran, en \SiN{} de 410--430~nm, que bajar el índice del cladding extiende la zona anómala: con aire el TE$_0$ es anómalo hasta $>500$~THz y el TM$_0$ hasta $\approx390$~THz, mientras que con SiO$_2$ el TM$_0$ solo llega a $\approx315$~THz (fichas del grupo~04).
+\item \textbf{Polarización TE/TM.} Con $H=400$~nm el TM$_0$ es mucho más normal (ESTADO); Moille 2025 reporta el TE$_0$ más anómalo que el TM$_0$ con aire.
+\item \textbf{Radio $R$ (curvatura).} Por la ec.~\eqref{eq:D2}, $R$ escala $D_1$ y por tanto $D_2\propto R^{-2}$; además la curvatura corrige $\beta_2$ (efecto que \emph{no} se ha calculado todavía: pendiente del FDE curvo).
+\item \textbf{Acoplo entre modos o entre anillos.} Un cruce evitado de dos familias de modos corre unas pocas resonancias puntuales, sin cambiar $\beta_2$ del resto. Xue et al.\ 2015 lo modelan como un desfase extra por modo en $\mu=1,2$ ($\Delta f=80$--$230$~MHz); Kim B.~Y.\ et al.\ 2019 lo controlan con dos anillos acoplados y calefactores (desdoblamiento de 7.1~GHz, FSR de 200/206~GHz, 40.6\% de eficiencia); Kim S.\ et al.\ 2017 usan anillos concéntricos de 300~nm (fichas del grupo~04).
+\end{enumerate}
+
+\subsection{Cómo se obtiene $\omega_\mu$ en este proyecto}
+
+\begin{enumerate}[label=(\alph*)]
+\item \textbf{Ya, en Python:} con las tablas $\neff(\lambda)$ del FDE recto, se resuelve $\neff(\omega)\,\omega R/c=m$ para enteros $m$ en torno a $m_0$ (la ec.~$\beta L=2\pi m$ con $L=2\pi R$), se obtiene $\omega_\mu$ y de ahí $D_1$, $D_2$ y $\Dint(\mu)$. Es una aproximación: usa el $\neff$ de la guía recta.
+\item \textbf{Después:} FDE con curvatura en Lumerical (modo curvo de radio $R$), que da $\neff(\lambda;R)$ y corrige $D_2$. Solo cuando el Lumerical local esté libre de la tesis y la RAM alcance (regla de \cod{CLAUDE.md}).
+\end{enumerate}
+
+%=====================================================================
+\section{El efecto Kerr dentro del anillo}
+
+\subsection{Fase no lineal por vuelta y corrimiento de la resonancia}
+
+El efecto Kerr cambia el índice, $\Delta n=n_2I$, con $I=P/\Aeff$. La fase extra acumulada al recorrer una longitud $L$ es $\Delta\phi=(2\pi/\lambda)\,\Delta n\,L$, es decir
+\begin{equation}
+\varphi_{NL}=\gamma P_c L,\qquad \gamma=\frac{2\pi n_2}{\lambda\,\Aeff},
+\end{equation}
+con $P_c$ la potencia circulante. La condición de resonancia ahora es: fase de una vuelta $=2\pi m$, con fase de una vuelta $=\omega\,t_R+\varphi_{NL}$ (a primer orden $\partial\phi/\partial\omega=t_R$). La resonancia se corre a
+\begin{equation}
+\omega\,t_R=2\pi m-\varphi_{NL}\;\Rightarrow\;\Delta\omega=-\frac{\varphi_{NL}}{t_R}=-\frac{\gamma P_cL}{t_R}=-\frac{c}{n_g}\,\gamma P_c\qquad(\text{hacia el rojo}),
+\end{equation}
+usando $L/t_R=c/n_g$.
+
+\subsection{En fotones: la constante $g$}
+
+Sustituyendo $P_c=\hb\omega|a|^2/t_R$:
+\begin{equation}
+\Delta\omega=-\frac{\gamma\,\hb\omega\,L}{t_R^2}|a|^2=-g|a|^2,\qquad
+g=\frac{\hb\omega_0\,\gamma\,L}{t_R^2}=\frac{\hb\omega_0\,\gamma\,c^2}{n_g^2\,L},
+\end{equation}
+donde se usó $L/t_R^2=c^2/(n_g^2L)$. Con $\gamma=\omega_0n_2/(c\Aeff)$ (equivalente a la definición anterior):
+\begin{equation}
+\boxed{\;g=\frac{\hb\,\omega_0\,\gamma\,c^2}{n_g^2L}=\frac{\hb\,\omega_0^2\,c\,n_2}{n_g^2\,\Aeff\,L}\;}
+\end{equation}
+Como la resonancia efectiva es $\omega_0-g|a|^2$, la desintonía efectiva es $\delta-g|a|^2$ y la ec.~\eqref{eq:cme1} queda
+\begin{equation}
+\boxed{\;\frac{da}{dt}=-\Big(\frac{\kappa}{2}+i\delta\Big)a+i\,g|a|^2a+\sqrt{\kappa_{ex1}}\,s_{in}\;}
+\label{eq:cmeK}
+\end{equation}
+(el término $-i(\delta-g|a|^2)a=-i\delta a+ig|a|^2a$ reproduce el signo). $g$ es el corrimiento de la resonancia, en rad/s, por \emph{un} fotón en el modo.
+
+\begin{correccion}[Nota obligatoria: $n_g^2$ frente a $n_{eff}^2$ o $n_0^2$]
+La literatura (fichas del grupo~03: Herr 2014, Kippenberg 2018, Chembo 2016 con $n_0^2$; Herr--Tikan 2026, Ec.~33, con $n_{eff}^2$) escribe $g_K=\hb\omega_0^2c\,n_2/(n_{eff}^2V_{eff})$ con $V_{eff}=\Aeff L$. Aquí se usa $n_g^2$ porque sale de la derivación por vuelta de arriba: los fotones del anillo viajan a $v_g=c/n_g$ y $P_c=\hb\omega|a|^2/t_R$ con $t_R=n_gL/c$. La diferencia es un factor fijo $(n_g/n_{eff})^2$. Como ejemplo, para la guía 800$\times$400~nm de la tesis (paso00: $n_{eff}=1.59673$, $n_g=1.97978$) vale $1.537$: con la forma de la literatura $g$ sería $1.54$ veces mayor y $\Pth$ $1.54$ veces menor. Ese factor se reportará junto a los resultados.
+\end{correccion}
+
+\subsection{Valor de $n_2$ y su incertidumbre}
+
+Se usa $n_2(\mathrm{Si_3N_4})=2.4\times10^{-19}$~m$^2$/W (valor central del proyecto). Porcel et al.\ 2017 (ficha del grupo~02) encuentran que su GNLSE solo reproduce el espectro medido con un $n_2$ efectivo unas 3.6 veces menor, es decir un $\gamma$ 3.6 veces menor: es una \textbf{incertidumbre a declarar}. Como $\Pth\propto1/\gamma$ (ec.~\eqref{eq:Pth} más abajo), con $n_2/3.6$ los umbrales de la \S6 se multiplican por 3.6 (reescalado directo; p.~ej.\ $15.8\to\approx57$~W y $51\to\approx185$~mW con las estimaciones; $16.3\to\approx59$~W y $53.7\to\approx193$~mW con los valores simulados; no es una nueva simulación).
+
+%=====================================================================
+\section{SPM: resonancia inclinada y biestabilidad}
+
+\subsection{Normalización y cúbica del estado estacionario}
+
+Se definen las variables adimensionales
+\begin{equation}
+\rho=\frac{2g|a|^2}{\kappa},\qquad \zeta=\frac{2\delta}{\kappa},\qquad f^2=\frac{8g\kappa_{ex1}|s_{in}|^2}{\kappa^3}=\frac{P_{in}}{\Pth}.
+\end{equation}
+\textbf{Derivación.} En la ec.~\eqref{eq:cmeK} estacionaria, $a=\sqrt{\kappa_{ex1}}\,s_{in}/[\kappa/2+i(\delta-g|a|^2)]$, de modo que
+\begin{equation}
+|a|^2=\frac{\kappa_{ex1}|s_{in}|^2}{\kappa^2/4+(\delta-g|a|^2)^2}.
+\end{equation}
+Se multiplica por $2g/\kappa$ y se factoriza $\kappa^2/4$ en el denominador:
+\begin{equation}
+\rho=\frac{2g\kappa_{ex1}|s_{in}|^2/\kappa}{(\kappa^2/4)\,[1+(2(\delta-g|a|^2)/\kappa)^2]}=\frac{8g\kappa_{ex1}|s_{in}|^2/\kappa^3}{1+(\zeta-\rho)^2},
+\end{equation}
+porque $2(\delta-g|a|^2)/\kappa=\zeta-\rho$. Es decir
+\begin{equation}
+\boxed{\;\rho\,\big[1+(\zeta-\rho)^2\big]=f^2\;}\quad\Longleftrightarrow\quad\rho^3-2\zeta\rho^2+(\zeta^2+1)\rho-f^2=0 .
+\label{eq:cubica}
+\end{equation}
+Una cúbica en $\rho$ (en $\zeta$ es una cuadrática: $\zeta=\rho\pm\sqrt{f^2/\rho-1}$, que permite dibujar la curva). A $g\to0$ se recupera la lorentziana ec.~\eqref{eq:lorentz}.
+
+\subsection{La potencia umbral $\Pth$}
+
+Con $g=\hb\omega_0\gamma c^2/(n_g^2L)$ y $\kappa_{ex1}=\eta\kappa$,
+\begin{equation}
+f^2=1\;\Rightarrow\;\Pth=\hb\omega_0\frac{\kappa^3}{8g\kappa_{ex1}}=\hb\omega_0\frac{\kappa^3}{8\,\eta\kappa}\cdot\frac{n_g^2L}{\hb\omega_0\gamma c^2}=\frac{\kappa^2\,n_g^2L}{8\eta\gamma c^2}.
+\label{eq:Pth}
+\end{equation}
+\textbf{Significado.} En la parte superior de la resonancia inclinada ($\zeta=\rho$) la cúbica da $\rho=f^2$. Para $f^2=1$, $\rho=1$: el corrimiento Kerr en resonancia, $g|a|^2=\rho\kappa/2=\kappa/2$, vale \textbf{media anchura} de la resonancia. Esa es la potencia a partir de la cual la lorentziana ya no se ve simétrica. Como $\kappa=\omega_0/Q_L$: $\Pth\propto n_g^2L/(\eta\gamma Q_L^2)$, un factor $Q_L^{-2}$ muy duro con el anillo en agua ($Q_L\approx9.5\times10^3$).
+
+\subsection{Biestabilidad}
+
+El corrimiento depende de $|a|^2$, y $|a|^2$ depende del corrimiento: una realimentación. Es biestable si, para un $f^2$ dado, la cúbica tiene tres raíces reales en $\rho$. Eso ocurre cuando la curva $f^2(\rho)$ a $\zeta$ fijo no es monótona. Sea $F(\rho,\zeta)=\rho[1+(\zeta-\rho)^2]-f^2$; la derivada
+\begin{equation}
+\frac{\partial F}{\partial\rho}=1+(\zeta-\rho)^2-2\rho(\zeta-\rho)=3\rho^2-4\zeta\rho+\zeta^2+1 .
+\end{equation}
+Por la derivada implícita, $d\zeta/d\rho=-F_\rho/F_\zeta$ y $d\rho/d\zeta=-F_\zeta/F_\rho$; la pendiente $d\zeta/d\rho$ se anula (la curva $\rho(\zeta)$ tiene tangente vertical y hay un pliegue) donde $F_\rho=0$:
+\begin{equation}
+3\rho^2-4\zeta\rho+\zeta^2+1=0\;\Rightarrow\;\rho_\pm=\frac{2\zeta\pm\sqrt{\zeta^2-3}}{3}.
+\end{equation}
+Las raíces son reales solo si $\zeta^2\ge3$, es decir $\boxed{\zeta\ge\sqrt3}$. Por debajo de $\sqrt3$ la curva es monótona y no hay biestabilidad.
+
+\textbf{Bombeo mínimo.} Para $\zeta>\sqrt3$ la cúbica tiene tres raíces cuando $f^2$ está entre el mínimo local $f^2_{min}(\zeta)=f^2(\rho_+)$ y el máximo local $f^2_{max}(\zeta)=f^2(\rho_-)$. Para que \emph{exista} biestabilidad hace falta $f^2>f^2_{min}(\zeta)$ para algún $\zeta$. El teorema de la envolvente da
+\begin{equation}
+\frac{df^2_{min}}{d\zeta}=\frac{\partial f^2}{\partial\zeta}\Big|_{\rho_+}=2\rho_+(\zeta-\rho_+),\qquad \zeta-\rho_+=\frac{\zeta-\sqrt{\zeta^2-3}}{3}>0,
+\end{equation}
+con $\partial f^2/\partial\zeta=2\rho(\zeta-\rho)$ de la ec.~\eqref{eq:cubica}. Luego $f^2_{min}$ crece con $\zeta$ y su mínimo está en $\zeta=\sqrt3$, donde $\rho_+=\rho_-=2\zeta/3=2/\sqrt3$. Evaluando:
+\begin{equation}
+f^2=\frac{2}{\sqrt3}\Big[1+\Big(\sqrt3-\frac{2}{\sqrt3}\Big)^2\Big]=\frac{2}{\sqrt3}\Big[1+\frac13\Big]=\frac{8}{3\sqrt3}=\frac{8\sqrt3}{9}\approx1.54 .
+\end{equation}
+\textbf{Conclusión:} la biestabilidad exige $P_{in}\gtrsim1.54\,\Pth$, en $\zeta=\sqrt3$ y $\rho=2/\sqrt3$ (punto crítico de la Fig.~\ref{fig:c}; ese es el único punto en que los dos pliegues se unen).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\linewidth]{fig_c_cubica_spm}
+\caption{Respuesta $\rho(\zeta)$ de la cúbica para $f^2=0.5,\ 1,\ 1.54,\ 3,\ 6$. La resonancia se inclina hacia $\zeta$ creciente (láser hacia el rojo de la resonancia fría); con $f^2>1.54$ aparece la rama inestable (tenue).}
+\label{fig:c}
+\end{figure}
+
+\textbf{Histéresis al barrer el láser.} Barriendo el láser de azul a rojo ($\zeta$ creciente), $\rho$ sube siguiendo la rama alta hasta el pliegue superior, y entonces cae de golpe a la rama baja. Barriendo de vuelta, $\rho$ permanece en la rama baja hasta el pliegue inferior y salta de golpe a la alta: la curva no se retraza. Para $f^2=6$ los pliegues, calculados con las $\rho_\pm(\zeta)$ de arriba, están en $\zeta\approx6.04$ (bajada) y $\zeta\approx3.20$ (subida). El pico $\rho=f^2$ está en $\zeta=\rho=f^2$ (tangente horizontal), justo a la izquierda del pliegue superior.
+
+\subsection{Ejemplo numérico de comprobación (cálculo propio)}
+
+Para fijar órdenes de magnitud, con el anillo de óxido de $W=1.5\ \mu$m de la tabla de la \S6 ($R=18.2372\ \mu$m, $n_g=2.0$, $\gamma=1.05$~W$^{-1}$m$^{-1}$, all-pass crítico con $Q_L=Q_{int}/2=1.87\times10^5$, $\eta=0.5$, $\lambda=1550$~nm), calculado aparte en Python con las fórmulas de arriba: $t_R=0.7644$~ps; $\hb\omega_0=1.2816\times10^{-19}$~J; $g=26.39$~rad/s (es decir $g/2\pi=4.20$~Hz por fotón); $\kappa=6.499\times10^{9}$~s$^{-1}$ ($\kappa/2\pi=1.034$~GHz); $\mathcal F=1265$ y realce $P_c/P_{in}=2\eta\mathcal F/\pi=402.6$. Entonces $\Pth=\hb\omega_0\kappa^3/(8g\kappa_{ex1})=51.28$~mW, que coincide con los $51.3$~mW de la tabla de la \S6 (misma fórmula, comprobación de coherencia, no una medida independiente). En $\rho=1$ hay $|a|^2=\kappa/2g\approx1.2\times10^8$ fotones y $P_c=\hb\omega_0|a|^2/t_R\approx20.7$~W circulando; el corrimiento Kerr es $g|a|^2=\kappa/2$ por construcción.
+
+\begin{correccion}[Advertencia honesta: en un experimento CW el efecto termo-óptico manda]
+El \SiN{} calentado por la absorción cambia de índice y corre la resonancia \emph{en el mismo sentido que el Kerr} (hacia el rojo), y suele dominar. Es lento (escalas de $\mu$s o más), mientras que el Kerr es instantáneo. Aquí se simula \textbf{solo el Kerr}; el efecto térmico queda como límite declarado (afecta cómo se barre el láser y cuánto del corrimiento medido es Kerr).
+\end{correccion}
+
+%=====================================================================
+\section{XPM: una bomba mueve la resonancia de otra señal}
+
+Sea el campo dentro del anillo la suma de dos modos distintos, $A=a_p\,e^{-i\omega_pt}+a_s\,e^{-i\omega_st}$. El término Kerr de la ecuación de modos es $ig|A|^2A=igA^*AA$. Se desarrolla
+\begin{equation}
+|A|^2A=(a_p^*e_p^*+a_s^*e_s^*)(a_pe_p+a_se_s)(a_pe_p+a_se_s),\qquad e_x=e^{-i\omega_xt}.
+\end{equation}
+Se buscan los términos que oscilan como $e_p$ y como $e_s$ (los únicos que son resonantes con los modos de bomba y de señal). Los otros tienen frecuencias $2\omega_p-\omega_s$ y similares y alimentan modos nuevos (eso es la FWM de la \S6).
+\begin{itemize}
+\item En $e_p$: $|a_p|^2a_p$ (de $a_p^*,a_p,a_p$) y $2|a_s|^2a_p$ (de $a_s^*$ con $a_s$ en cualquiera de las dos posiciones y $a_p$ en la otra: dos arreglos).
+\item En $e_s$: $|a_s|^2a_s$ y $2|a_p|^2a_s$. El factor 2 es el número de arreglos: el $a_s$ puede ser el primero o el segundo de los dos $A$ sin conjugar.
+\end{itemize}
+Por tanto, suponiendo el \textbf{mismo solape modal} (el mismo $g$) para ambos modos,
+\begin{align}
+\frac{da_p}{dt}&=-\Big(\frac\kappa2+i\delta_p\Big)a_p+ig\big(|a_p|^2+2|a_s|^2\big)a_p+\sqrt{\kappa_{ex1}}\,s_p,\\
+\frac{da_s}{dt}&=-\Big(\frac\kappa2+i\delta_s\Big)a_s+ig\big(|a_s|^2+2|a_p|^2\big)a_s+\sqrt{\kappa_{ex1}}\,s_s .
+\end{align}
+El término $g|a_p|^2a_p$ es la SPM de la bomba; $2g|a_p|^2a_s$ es la XPM sobre la señal. Con la bomba intensa y la señal débil ($|a_s|^2\ll|a_p|^2$), la desintonía efectiva de la señal es $\delta_s-2g|a_p|^2$, de modo que
+\begin{equation}
+\boxed{\;\Delta\omega_s=-2g|a_p|^2=2\,\Delta\omega_p\;}
+\end{equation}
+\emph{la resonancia de la sonda se corre el doble que la de la bomba}, con los dos modos de la misma polarización y el mismo solape modal. (El factor $2$ se debe a que, con $\chi^{(3)}$, la intensidad cruzada pesa el doble que la propia; con modos de otra polarización o solape distinto el factor cambia: conocimiento general, no de las fichas.)
+
+\textbf{Aplicación: conmutación toda-óptica.} Si la señal está sobre su resonancia fría y la bomba está en la parte alta de su resonancia inclinada ($\zeta=\rho$, es decir $2g|a_p|^2=\rho\kappa$), la desintonía efectiva de la señal es $\delta'=-2g|a_p|^2=-\rho\kappa$ (el láser de señal queda al azul de su resonancia corrida; en la transmisión solo entra $\delta'^2$) y su transmisión en el through ($s_{thr}=s_s-\sqrt{\kappa_{ex1}}a_s$, con $a_s=\sqrt{\kappa_{ex1}}s_s/(\kappa/2+i\delta')$) es
+\begin{equation}
+T_s=\Big|1-\frac{\kappa_{ex1}}{\kappa/2+i\delta'}\Big|^2=\frac{(1-2\eta)^2+(2\delta'/\kappa)^2}{1+(2\delta'/\kappa)^2}=\frac{(1-2\eta)^2+4\rho^2}{1+4\rho^2}.
+\end{equation}
+Paso: $|\kappa/2(1-2\eta)+i\delta'|^2/|\kappa/2+i\delta'|^2$, usando $\kappa_{ex1}=\eta\kappa$. En acoplo crítico ($\eta=1/2$, all-pass) $T_s=4\rho^2/(1+4\rho^2)$: la señal pasa de apagada ($\rho=0$) a casi transmitida ($\rho\gtrsim1$) al llegar la bomba: una sonda que \emph{lee} la carga de la bomba.
+
+%=====================================================================
+\section{FWM estimulada (conversión de longitud de onda): el núcleo del proyecto}
+
+\subsection{Ecuaciones de tres modos}
+
+Se toma bomba en $\mu=0$ (frecuencia $\omega_p$), señal en $+\mu$ ($\omega_s$) e idler en $-\mu$ ($\omega_i$), con conservación de la energía de los fotones $2\omega_p=\omega_s+\omega_i$, es decir $\omega_i=2\omega_p-\omega_s$. Se toma $A=a_pe_p+a_se_s+a_ie_i$ en $|A|^2A$. Se buscan los términos de $e_s$:
+\begin{itemize}
+\item $2|a_p|^2a_s$ (XPM de la bomba, por la cuenta de la \S5);
+\item $a_p^2a_i^*\,e_p^2e_i^*=a_p^2a_i^*e^{-i(2\omega_p-\omega_i)t}=a_p^2a_i^*e_s$ (mezcla de cuatro ondas: dos fotones de bomba aniquilados, uno de idler ``conjugado'' creado en la señal);
+\end{itemize}
+y los de $e_i$ de la misma manera ($2|a_p|^2a_i$ y $a_p^2a_s^*$). Se desprecian la SPM de señal e idler y su XPM mutua (señal y idler débiles) y el agotamiento de la bomba ($|a_p|^2$ constante):
+\begin{align}
+\frac{da_s}{dt}&=-\Big(\frac\kappa2+i\delta_s\Big)a_s+ig\big(2|a_p|^2a_s+a_p^2a_i^*\big)+\sqrt{\kappa_{ex1}}\,s_s,\label{eq:fwm_s}\\
+\frac{da_i}{dt}&=-\Big(\frac\kappa2+i\delta_i\Big)a_i+ig\big(2|a_p|^2a_i+a_p^2a_s^*\big).\label{eq:fwm_i}
+\end{align}
+Con $\delta_s=\omega_\mu-\omega_s$ y $\delta_i=\omega_{-\mu}-\omega_i$. No hay entrada de idler.
+
+\subsection{Resonancias ``calientes'' y desajuste del idler}
+
+Sea $N=|a_p|^2$. La bomba se pone en la parte alta de su resonancia inclinada (\S4: $\omega_p=\omega_0-gN$, resonancia ``caliente''); la señal, que sufre XPM, se sintoniza a su resonancia caliente $\omega_s=\omega_\mu-2gN$ (corrida $2gN$, \S5). Entonces la frecuencia del idler que impone la conservación de la energía es
+\begin{equation}
+\omega_i=2\omega_p-\omega_s=2(\omega_0-gN)-(\omega_\mu-2gN)=2\omega_0-\omega_\mu .
+\end{equation}
+La desintonía \emph{fría} del idler es $\delta_i=\omega_{-\mu}-\omega_i=\omega_{-\mu}+\omega_\mu-2\omega_0$. Con el desarrollo de $\omega_\mu$ los términos impares se cancelan:
+\begin{equation}
+\omega_\mu+\omega_{-\mu}-2\omega_0=2\cdot\frac{D_2}{2}\mu^2+2\cdot\frac{D_4}{24}\mu^4+\cdots=D_2\mu^2+\frac{D_4}{12}\mu^4+\cdots
+\end{equation}
+Luego, a orden más bajo, $\delta_i=D_2\mu^2$. La resonancia del idler es a su vez corrida $2gN$ por la XPM de la bomba, de modo que el \textbf{desajuste efectivo} que aparece en la ec.~\eqref{eq:fwm_i} ($\delta_i-2gN$) es
+\begin{equation}
+\boxed{\;\Delta=D_2\mu^2-2g|a_p|^2=D_2\mu^2-\rho\,\kappa\;}
+\label{eq:Delta}
+\end{equation}
+con $\rho=2gN/\kappa$ de la \S4 (a bomba en la parte alta de la resonancia, $\rho=P_p/\Pth$).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.9\linewidth]{fig_e_diagrama_fwm}
+\caption{Diagrama de frecuencias de la FWM: dos fotones de bomba producen señal e idler; la línea de idler que impone la energía ($\omega_i=2\omega_p-\omega_s$) cae a una distancia $\Delta\simeq D_2\mu^2$ de su resonancia (desplazamientos exagerados).}
+\label{fig:e}
+\end{figure}
+
+\subsection{Estado estacionario con señal débil y eficiencia}
+
+Con $da_i/dt=0$ en la ec.~\eqref{eq:fwm_i}: $(\kappa/2+i\Delta)\,a_i=i\,g\,a_p^2\,a_s^*$, es decir
+\begin{equation}
+a_i=\frac{i\,g\,a_p^2\,a_s^*}{\kappa/2+i\Delta}\;\Rightarrow\;|a_i|^2=\frac{g^2N^2|a_s|^2}{\kappa^2/4+\Delta^2}.
+\end{equation}
+La señal, sobre su resonancia caliente, tiene (ec.~\eqref{eq:lorentz} con desintonía efectiva cero y despreciando el término $a_p^2a_i^*$, válido para $\rho\ll1$) $|a_s|^2=4\kappa_{ex1}|s_s|^2/\kappa^2$. En un anillo all-pass el idler sale por el bus: $P_{i,sal}=\hb\omega_i\kappa_{ex1}|a_i|^2$ y $P_{s,ent}=\hb\omega_s|s_s|^2$. Como $\omega_i\simeq\omega_s$ ($\mu D_1\ll\omega$):
+\begin{align}
+\etaFWM&=\frac{P_{i,sal}}{P_{s,ent}}=\frac{\kappa_{ex1}g^2N^2}{\kappa^2/4+\Delta^2}\cdot\frac{4\kappa_{ex1}}{\kappa^2}
+=\frac{16\,\kappa_{ex1}^2g^2N^2}{\kappa^4\,[1+(2\Delta/\kappa)^2]}\nonumber\\
+&=\frac{4\,\eta^2\,(2gN/\kappa)^2}{1+(2\Delta/\kappa)^2}.
+\end{align}
+\begin{equation}
+\boxed{\;\etaFWM=\frac{4\,\eta^2\,\rho^2}{1+(2\Delta/\kappa)^2},\qquad\rho=\frac{P_p}{\Pth}\ll1\;}
+\label{eq:etaFWM}
+\end{equation}
+Para un anillo \textbf{add-drop con salida por el drop}, $P_{i,sal}=\hb\omega_i\kappa_{ex2}|a_i|^2$, y un factor $\eta$ se sustituye por $\eta_{drop}=\kappa_{ex2}/\kappa$: $\etaFWM^{drop}=4\,\eta\,\eta_{drop}\,\rho^2/[1+(2\Delta/\kappa)^2]$.
+
+\subsection{Lectura física}
+
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Crece como $(P_p/\Pth)^2$.} Dos fotones de bomba por cada par señal-idler, y la dependencia es cuadrática en $\rho$ (por $g^2N^2$). Cada duplicación de la potencia cuadruplica la eficiencia (hasta $\rho\sim1$).
+\item \textbf{Lorentziana en el desajuste: la dispersión fija el ancho de banda.} A baja potencia ($\rho\to0$) $\Delta=D_2\mu^2$. La eficiencia cae a la mitad cuando $(2\Delta/\kappa)^2=1$, o sea $|D_2|\mu^2=\kappa/2$:
+\begin{equation}
+\boxed{\;\mu_{3dB}=\sqrt{\frac{\kappa}{2|D_2|}}\;}
+\end{equation}
+En frecuencia, $\mu_{3dB}D_1$ \textbf{no depende del radio}. Demostración: de la ec.~\eqref{eq:D2}, $|D_2|=(c/n_g)D_1^2\beta_2$, y entonces
+\begin{equation}
+\mu_{3dB}D_1=\sqrt{\frac{\kappa D_1^2}{2|D_2|}}=\sqrt{\frac{\kappa\,n_g}{2\,c\,\beta_2}}=\sqrt{\frac{\omega_0\,n_g}{2\,c\,Q_L\,\beta_2}},
+\end{equation}
+donde $D_1$ se cancela. Lo fijan $\beta_2$ y $Q_L$ (con $n_g$); el radio solo decide \emph{cuántas resonancias} caben ($D_1$ más chico, más resonancias en el mismo ancho de banda). (Fig.~\ref{fig:d}.)
+\item \textbf{Efecto del Kerr en $\Delta$.} En dispersión \textbf{anómala} ($D_2>0$) el término $-2gN$ de la ec.~\eqref{eq:Delta} \emph{compensa} el desajuste: $\Delta=0$ cuando $D_2\mu^2=2gN$; es la condición de ajuste de fase de la inestabilidad modulacional. En dispersión \textbf{normal} ($D_2<0$) los dos términos tienen el mismo signo: $\Delta=-(|D_2|\mu^2+2gN)$, y el Kerr \emph{empeora} el desajuste.
+\item \textbf{Puente a la fase 2: umbral de oscilación paramétrica.} La aproximación de señal débil falla cuando la señal es realimentada por el idler (el término $a_p^2a_i^*$). Sin entrada en señal ni idler, con las dos ecuaciones (la segunda conjugada) y frecuencias de modo libre $\omega_p\pm\Omega$, el sistema es
+\begin{equation}
+\frac{d}{dt}\begin{pmatrix}a_s\\a_i^*\end{pmatrix}=-\begin{pmatrix}\kappa/2+i\Delta_s&-ig\,a_p^2\\ig\,a_p^{*2}&\kappa/2-i\Delta_i\end{pmatrix}\begin{pmatrix}a_s\\a_i^*\end{pmatrix},
+\end{equation}
+con $\Delta_s=q-x$, $\Delta_i=q+x$, $q=D_2\mu^2/2-gN$ y $x=\Omega-D_1\mu$ (desintonías efectivas, con la bomba en su resonancia caliente). Con $y=\kappa/2+\Lambda$, la ecuación característica $y^2-2ixy+q^2-x^2-g^2N^2=0$ da $(y-ix)^2=g^2N^2-q^2$, es decir $\mathrm{Re}\,\Lambda=-\kappa/2\pm\sqrt{g^2N^2-q^2}$. Hay crecimiento si $g^2N^2-q^2>\kappa^2/4$, es decir
+\begin{equation}
+\rho^2>1+\Big(\frac{\Delta}{\kappa}\Big)^2,\qquad \Delta\equiv2q=D_2\mu^2-2gN .
+\end{equation}
+Con $\Delta=0$ el umbral es $\rho=1$, o sea $P_p=\Pth$: \textbf{la ganancia paramétrica iguala a la pérdida}. (Ojo: aquí $\Delta=2q$ es el desajuste del idler cuando la \emph{señal} está en resonancia, el mismo de la ec.~\eqref{eq:Delta}; el denominador de la eficiencia es $1+(2\Delta/\kappa)^2$ y el del umbral es $1+(\Delta/\kappa)^2$: son dos cantidades distintas.) En dispersión normal, $\Delta/\kappa=-(|D_2|\mu^2/\kappa+\rho)$ y $\rho^2>1+(\ldots+\rho)^2\ge1+\rho^2$ es imposible: \textbf{para la bomba en la parte alta de su resonancia, la dispersión normal no permite la oscilación paramétrica de este par de modos}. (Con la bomba fuera de esa condición, ver la \S\ref{sec:lle}.)
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{fig_d_eficiencia_fwm}
+\caption{Eficiencia de FWM normalizada a su valor en $\Delta=0$ frente a la separación $\mu$ a baja potencia, para dos valores de $|D_2|/\kappa$. Los puntos son las resonancias enteras; la línea punteada es la mitad (3~dB).}
+\label{fig:d}
+\end{figure}
+
+\subsection{Primeras cifras (estimaciones)}
+
+La tabla es la salida literal de \cod{proyecto-final/anillos-no-lineal/codigo/estimaciones.py} (ejecutado el 2026-11-25). Son \textbf{estimaciones}: usan $\beta_2$ y $\gamma$ de la \emph{guía recta} (Hito~1), $Q_{int}=3.74\times10^5$ de la tesis para el óxido (strip de 800~nm en SiO$_2$) y \textbf{acoplos supuestos} (all-pass crítico, $\eta=0.5$, $Q_L=Q_{int}/2$; add-drop simétrico con $\eta=\eta_{drop}=0.25$; $n_g=2.0$ en los anillos de óxido). El anillo sensor en agua usa los datos del FDTD 3D de la tesis (job~3247: $R=18.2372\ \mu$m, $Q_L=9536$, $n_g=2.0389$, $\kappa_c=0.22/0.17$) con $\beta_2$ y $\gamma$ de $W=1.0\ \mu$m en agua (aproximación para $W=0.85\ \mu$m). La columna $\etaFWM$ es el valor \emph{pico} ($\Delta=0$, ec.~\eqref{eq:etaFWM}) a $P_p=10$~mW, bus a through ($4\eta^2\rho^2$ con $\rho=P/\Pth$); en la fila add-drop simétrico, como $\eta=\eta_{drop}$, coincide con el drop. Los valores de $\mu_{3dB}$ y $\pm$nm usan $\mu_{3dB}=\sqrt{\kappa/2|D_2|}$ a baja potencia.
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabularx}{\linewidth}{@{}X r r r r r r r r@{}}
+\toprule
+anillo & FSR & $\mathcal F$ & $\kappa/2\pi$ & $D_2/2\pi$ & $\Pth$ & $P_{biest}$ & $\mu_{3dB}$ & $\etaFWM$ \\
+ & (THz) & & (GHz) & (MHz) & (mW) & (mW) & ($\pm$nm) & 10~mW (dB) \\
+\midrule
+sensor agua, $R=18.24\,\mu$m (tesis, add-drop) & 1.28 & 63.3 & 20.28 & $-$1358.4 & 15770.5 & 24280.3 & 2.7 ($\pm$28.1) & $-$64.2 \\
+óxido $W=1.0$, $R=18\,\mu$m, all-pass crítico & 1.31 & 1264.8 & 1.03 & $-$1655.2 & 43.1 & 66.3 & 0.6 ($\pm$5.9) & $-$12.7 \\
+óxido $W=1.0$, $R=100\,\mu$m, all-pass crítico & 0.24 & 230.7 & 1.03 & $-$55.1 & 236.2 & 363.7 & 3.1 ($\pm$5.9) & $-$27.5 \\
+óxido $W=1.5$, $R=18\,\mu$m, all-pass crítico & 1.31 & 1264.8 & 1.03 & $-$955.7 & 51.3 & 79.0 & 0.7 ($\pm$7.7) & $-$14.2 \\
+óxido $W=1.5$, $R=100\,\mu$m, all-pass crítico & 0.24 & 230.7 & 1.03 & $-$31.8 & 281.2 & 432.9 & 4.0 ($\pm$7.7) & $-$29.0 \\
+óxido $W=2.2$, $R=18\,\mu$m, all-pass crítico & 1.31 & 1264.8 & 1.03 & $-$825.2 & 69.0 & 106.3 & 0.8 ($\pm$8.3) & $-$16.8 \\
+óxido $W=2.2$, $R=100\,\mu$m, all-pass crítico & 0.24 & 230.7 & 1.03 & $-$27.4 & 378.5 & 582.8 & 4.3 ($\pm$8.3) & $-$31.6 \\
+óxido $W=1.5$, $R=100\,\mu$m, add-drop simétrico & 0.24 & 230.7 & 1.03 & $-$31.8 & 562.4 & 865.8 & 4.0 ($\pm$7.7) & $-$41.0 \\
+agua $W=1.5$, $R=100\,\mu$m, $Q_L=10^4$ ($\eta=0.5$) & 0.24 & 12.3 & 19.34 & $-$25.6 & 90567.3 & 139437.4 & 19.4 ($\pm$37.2) & $-$79.1 \\
+\bottomrule
+\end{tabularx}
+\caption{Estimaciones (salida de \cod{estimaciones.py}). $P_{biest}=1.5396\,\Pth$. Nombres: ``óxido'' = SiO$_2$; ``crítico'' = all-pass con $\eta=0.5$.}
+\label{tab:estim}
+\end{table}
+
+\Needspace{10\baselineskip}
+\textbf{Conclusiones que deja la tabla.}
+\begin{enumerate}[label=(\alph*)]
+\item El anillo sensor en agua ($Q_L\approx9.5\times10^3$) necesita $\approx16$~W ($\Pth=15\,770.5$~mW): los fenómenos no lineales \textbf{se estudiarán en anillos con óxido}, donde el $Q$ es mayor.
+\item Con óxido y $R=18\ \mu$m el umbral es $\approx50$~mW, pero $\mu_{3dB}<1$ (0.6 a 0.8): la señal en la resonancia vecina ($\mu=1$) ya queda bajo la mitad de la eficiencia pico. Para $W=1.5\ \mu$m, con $|D_2|/2\pi=955.7$~MHz y $\kappa/2\pi=1.03$~GHz, $\mu=1$ da $1/[1+(2\cdot955.7/1030)^2]\approx0.22$, unos 6.5~dB bajo el pico (cálculo propio, sin el término Kerr). La dispersión normal, que además empeora con el Kerr, deja la FWM muy suprimida incluso con la resonancia vecina.
+\item Con $R=100\ \mu$m caben $\approx4$ resonancias por lado ($\mu_{3dB}=3.1$ a 4.3) pero el umbral sube a $\approx0.3$~W ($\Pth=236.2$ a 378.5~mW): hay un \textbf{compromiso radio--umbral--dispersión}, que es justo lo que el proyecto va a mapear. El ancho de banda en nm ($\pm5.9$ a $\pm8.3$~nm) es casi el mismo en los dos radios, como predice la independencia de $\mu_{3dB}D_1$ respecto de $R$.
+\end{enumerate}
+
+\begin{correccion}[Actualización con las simulaciones (\cod{paso10} y \cod{paso11}, 2026-11-26)]
+La tabla~\ref{tab:estim} se hizo antes de simular y supone $n_g=2.0$ en los anillos de óxido. El estudio \cod{anillo\_nl\_v1} calcula las resonancias con las tablas del FDE y da $n_g=2.04$ a $2.05$. Con eso, para TE$_0$ en SiO$_2$ y $Q_L=1.87\times10^5$:
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+anillo & $D_2/2\pi$ (MHz) & $\Pth$ (mW) & $\mu_{3dB}$ & semi-ancho (nm) \\
+ & estim. / simul. & estim. / simul. & simul. & estim. / simul. \\
+\midrule
+$W=1.0$, $R=18.24\ \mu$m & $-1655$ / $-1538$ & 43.1 / 45.2 & 0.58 & 5.9 / 5.9 \\
+$W=1.5$, $R=18.24\ \mu$m & $-956$ / $-902$ & 51.3 / 53.7 & 0.76 & 7.7 / 7.8 \\
+$W=1.5$, $R=100\ \mu$m & $-31.8$ / $-29.6$ & 281 / 297 & 4.18 & 7.7 / 7.8 \\
+$W=2.2$, $R=100\ \mu$m & $-27.4$ / $-26.0$ & 379 / 390 & 4.46 & 8.3 / 8.4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+El anillo sensor en agua da $\Pth=16.3$~W (estimado: 15.8~W). Las diferencias son del 3 al 8\% y \textbf{las tres conclusiones de arriba no cambian}. El FSR calculado para el anillo de la tesis coincide con su FDTD 3D en $+0.04\%$ (10.268 frente a 10.264~nm en 1553.66~nm). Las cifras vigentes son las de \cod{proyecto-final/simulaciones/anillo\_nl\_v1/ESTADO.md}.
+\end{correccion}
+
+%=====================================================================
+\section{Por encima del umbral (fase 2, visión general)}
+\label{sec:lle}
+
+\subsection{La ecuación de Lugiato--Lefever}
+
+Cuando muchos modos participan, el campo intracavidad $A(\phi,t)=\sum_\mu a_\mu(t)e^{i\mu\phi}$ ($\phi$ es el ángulo en el sistema que co-rota con $D_1$) obedece, con la convención $e^{-i\omega t}$ y $D_2>0$ anómala, la LLE dimensional tal como está en la sección ``LLE add-drop recomendada'' del \cod{\_resumen-grupo.md} del grupo~03 (fuentes: Herr, Tikan y Kippenberg 2026, Ec.~12 y 50; Herr 2014 SI, Ec.~3 y 6; Kippenberg 2018, Ec.~2):
+\begin{equation}
+\frac{\partial A}{\partial t}=-\Big[\frac{\kappa_0+\kappa_{ex1}+\kappa_{ex2}}{2}+i(\omega_0-\omega_p)\Big]A-i\,\mathcal F_\mu^{-1}\big[\Dint(\mu)\hat A_\mu\big]+ig_K|A|^2A+\sqrt{\kappa_{ex1}}\,s_{in},
+\label{eq:lle}
+\end{equation}
+con $\Dint(\mu)=\omega_\mu-\omega_0-D_1\mu$ tabulado (Moille 2019, pyLLE, Ec.~5), $|a_\mu|^2$ = fotones por modo y $g_K$ el $g$ de la \S3 (la fuente lo escribe $g_K=\hb\omega_0^2c\,n_2/(n_{eff}^2V_{eff})$, ver la nota sobre $n_g^2$). La parte dispersiva reproduce, para cada modo, el término $-i\,\Dint(\mu)a_\mu$ de la ecuación de modos de una sola resonancia, y el Kerr aplicado a $A=a_p+a_s+a_i$ reproduce la \S6: las ecuaciones de tres modos son la LLE truncada a $\mu=0,\pm\mu$.
+
+Forma normalizada (Herr--Tikan 2026, Ec.~52 y 53): con $\tau=\kappa t/2$, $\Psi=\sqrt{2g_K/\kappa}\,A$, $\zeta_0=2(\omega_0-\omega_p)/\kappa$, $f=\sqrt{8\eta g_K/\kappa^2}\,s_{in}=\sqrt{P_{in}/\Pth}$ (factor 8 verificado en las fichas), $d_2=2D_2/\kappa$:
+\begin{equation}
+\frac{\partial\Psi}{\partial\tau}=-(1+i\zeta_0)\Psi+i\frac{d_2}{2}\frac{\partial^2\Psi}{\partial\phi^2}+i|\Psi|^2\Psi+f,
+\label{eq:lle_norm}
+\end{equation}
+y, en general, $i\frac{d_2}{2}\partial_\phi^2\Psi\to-i\,\mathcal F^{-1}[\hat d(\mu)\hat\Psi_\mu]$ con $\hat d(\mu)=2\Dint(\mu)/\kappa$. Hay que fijar una sola convención de $d_2$ en el código (Herr 2014 usa $D_2/\kappa$, la mitad; ver el grupo~03).
+
+\subsection{Umbral de la inestabilidad modulacional}
+
+Se linealiza ec.~\eqref{eq:lle_norm} alrededor de la solución uniforme $\Psi_0$ (cuya $\rho=|\Psi_0|^2$ cumple la cúbica ec.~\eqref{eq:cubica}): $\Psi=\Psi_0+\varepsilon$ con $\varepsilon\propto e^{i\mu\phi}$, y se llama $\nu=(\varepsilon_{-\mu})^*$. Resulta
+\begin{equation}
+\partial_\tau\begin{pmatrix}\varepsilon_\mu\\\nu\end{pmatrix}=\begin{pmatrix}-1-i\delta_\mu&i\Psi_0^2\\-i\Psi_0^{*2}&-1+i\delta_\mu\end{pmatrix}\begin{pmatrix}\varepsilon_\mu\\\nu\end{pmatrix},\qquad \delta_\mu=\zeta_0+\frac{d_2}{2}\mu^2-2\rho .
+\end{equation}
+Los autovalores cumplen $(\lambda+1)^2=\rho^2-\delta_\mu^2$: $\lambda=-1\pm\sqrt{\rho^2-\delta_\mu^2}$. Hay crecimiento si $\rho^2-\delta_\mu^2>1$ para algún $\mu$. El mínimo del bombeo es con $\rho=1$ y $\delta_\mu=0$; como $f^2=\rho[1+(\zeta_0-\rho)^2]$, queda $f^2=1+(\zeta_0-1)^2$ y su mínimo es
+\begin{equation}
+f^2_{th}=1+(1-\zeta_0)^2\;\Rightarrow\;f^2=1\ \text{en }\zeta_0=1,
+\end{equation}
+(Herr--Tikan, Ec.~60). Es la misma $P_{th}$ de la ec.~\eqref{eq:Pth}. El OPO \emph{estable} requiere $\approx1.54\,\Pth$ (Herr--Tikan, texto tras Ec.~61, que lo atribuye a Matsko 2005). El número coincide con el $8/(3\sqrt3)$ de la biestabilidad; no se ha comprobado en la fuente si tiene el mismo origen.
+
+\textbf{Por qué en dispersión normal no arranca sola.} Con la bomba en lo alto de su resonancia ($\zeta_0=\rho$), $\delta_\mu=-\rho+d_2\mu^2/2$: para $d_2>0$ (anómala) se anula en $\mu^2=2\rho/d_2$ y hay ganancia; para $d_2<0$, $|\delta_\mu|\ge\rho$ para todo $\mu$ y $\rho^2-\delta_\mu^2\le0<1$: ninguna banda lateral crece. Solo quedaría $\zeta_0>2\rho$ (rama de baja intensidad) con $\rho>1$, lo que obliga $f^2>\rho(1+\rho^2)>2$: al menos el doble del umbral, con $\zeta_0>2$ y sobre la rama baja, a la que no se llega con el barrido habitual de azul a rojo, que sigue la rama alta (cálculo propio con las mismas fórmulas). Herr--Tikan: en dispersión normal solo existen \emph{switching waves}, platicones o pulsos oscuros, que exigen acoplo de modos (AMX), bombeo pulsado o condiciones iniciales particulares.
+
+\subsection{Cruce de modos: pulsos oscuros y platicones}
+
+Un cruce evitado desplaza la resonancia de uno o dos modos, y ese desfase restituye localmente el ajuste de fase que la dispersión normal no da. Xue et al.\ 2015 lo modelan con una LLE con split-step y un desfase extra $\phi_\mu=2\pi\Delta f_\mu/\mathrm{FSR}$ en $\mu=1,2$ (valores de prueba: $\Delta f=80$--$230$~MHz, desintonía de 0.012--0.0215~rad, 0.3--0.4~W, $\gamma=0.89$~W$^{-1}$m$^{-1}$, $Q_L\approx8\times10^5$): pulsos oscuros con $\beta_2\approx+190$~ps$^2$/km. Kim B.~Y.\ et al.\ 2019 controlan el cruce con anillos acoplados (40.6\% de eficiencia); Lihachev et al.\ 2022 estabilizan los platicones con self-injection locking, sin AMX ($Q_0=10^7$). Hansson y Wabnitz 2016 añaden que en dispersión normal la inestabilidad de doble período (P2-MI) suele tener el menor umbral y solo la captura el mapa de Ikeda.
+
+\subsection{Validez de la LLE frente al mapa de Ikeda}
+
+La LLE vale si $\mathcal F\gg1$ y $\sum_k\beta_kL\Delta\omega^k/k!\lesssim\pi$ (Coen 2013), con desintonía pequeña y $L_D,L_{NL}\gg L$ (Hansson y Wabnitz 2016). Con $\mathcal F\approx230$ a 1265 (anillos de óxido, tabla) es razonable; con el anillo en agua ($\mathcal F\approx12$ a 63) es marginal y habría que usar el mapa de Ikeda con dos acopladores (Coen 2013, Ec.~1--2; Hansson 2016, Ec.~1--2).
+
+%=====================================================================
+\section{Cómo se simulará}
+
+Tres niveles, de menos a más completo:
+\begin{enumerate}
+\item \textbf{Analítico:} la cúbica ec.~\eqref{eq:cubica} y su biestabilidad; la lorentziana de FWM ec.~\eqref{eq:etaFWM} con $\Delta(\mu)$ de $\Dint(\mu)$.
+\item \textbf{Ecuaciones de modos acoplados de 3 modos integradas en el tiempo} (scipy, ec.~\eqref{eq:fwm_s}--\eqref{eq:fwm_i} con la bomba también dinámica).
+\item \textbf{LLE con split-step} (ec.~\eqref{eq:lle}), con $\Dint(\mu)$ tabulado en el paso lineal (exacto en Fourier) y el Kerr en el espacio de $\phi$ (de-aliasing con $N\times4$, semilla de ruido de medio fotón por modo; recomendación de las fichas).
+\end{enumerate}
+\textbf{Validaciones cruzadas:} (2) reproduce (1) en el estado estacionario (cúbica, y eficiencia de FWM de la lorentziana a $\rho\ll1$); (3) reproduce (2) a baja potencia (LLE truncada); en (3), con un $D_2>0$ de prueba, el umbral de MI debe salir en $f^2=1$ para $\zeta_0=1$ y la primera banda lateral en $\mu_{th}=\sqrt{(\kappa/D_2)(1+\sqrt{P_{in}/\Pth-1})}$ (Herr--Tikan, Ec.~62); para la fase 2, el caso publicado de Xue 2015 con los valores de prueba de arriba. Lumerical solo aporta $\neff(\lambda)$ (y, después, el FDE curvo); se respeta la regla de prioridad de la tesis de \cod{CLAUDE.md}: solo se lanza con el Lumerical local libre y RAM suficiente, y el plan no depende de él (hay tablas).
+
+%=====================================================================
+\section{Mapa temporal y alcance}
+
+La ventana es del 26 de noviembre al 17 de diciembre de 2026. \textbf{La fecha exacta de la exposición está por confirmar con Juanes}; se toma el 17 de diciembre como tope de trabajo.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Semana & Fechas & Tareas \\
+\midrule
+1 & 26 nov--2 dic & Este PDF; lectura de trabajos de FWM/XPM en anillos que faltan en las fichas; estudio nuevo \cod{simulaciones/anillo\_nl\_v1}; dispersión del anillo $\omega_\mu$ y $\Dint$ desde las tablas FDE (3 anchos $\times$ óxido/agua); SPM (cúbica + integración temporal). \textbf{Hito R1 (2 dic):} mapa $D_2(W,\text{cladding})$ y curva de biestabilidad validada. \textbf{Cumplido el 26 nov}; falta la lectura de FWM/XPM. \\
+2 & 3--9 dic & XPM; FWM: eficiencia frente a $\mu$, potencia, $W$, cladding y radio; LLE y sus validaciones; FDE curvo en Lumerical si está libre. \textbf{Hito R2 (9 dic):} figura central ``ancho de banda de FWM frente a dispersión'' y compromiso radio--umbral. \\
+3 & 10--17 dic & Fase 2 (oscilación en dispersión normal con cruce de modos, primero reproduciendo Xue 2015); figuras finales, informe y diapositivas; colchón. \textbf{Hito R3:} exposición (fecha por confirmar). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\linewidth]{fig_f_gantt}
+\caption{Diagrama de Gantt sencillo del plan (26 nov--17 dic 2026). Las líneas rojas son los hitos R1, R2 y R3.}
+\label{fig:f}
+\end{figure}
+
+\begin{clave}
+\textbf{Alcance mínimo para una buena exposición.}
+\begin{enumerate}
+\item Dispersión del anillo y sus perillas.
+\item SPM: resonancia inclinada, biestabilidad y tabla de umbrales agua frente a óxido.
+\item XPM: factor 2 demostrado numéricamente.
+\item FWM: eficiencia y ancho de banda controlados por la dispersión, con modos acoplados validados contra la LLE.
+\item Límites declarados: efecto térmico, incertidumbre de $n_2$, $\beta_2$ de guía recta.
+\end{enumerate}
+\textbf{Extensión si hay tiempo:} fase 2.
+\end{clave}
+
+\textbf{Riesgos.} (i) Lumerical ocupado por la tesis: el plan no depende de él (hay tablas). (ii) $n_2$ incierto (factor 3.6, \S3). (iii) $Q$ del óxido supuesto (los acoplos de la tabla son supuestos).
+
+%=====================================================================
+\section{Primeras órdenes de ejecución}
+
+\begin{enumerate}[label=O\arabic*.]
+\item \cod{estimaciones.py}: primeras cifras. \textbf{Hecha} (Opus).
+\item Crear el estudio \cod{anillo\_nl\_v1} (copia la infraestructura de \cod{seccion\_v1}). \textbf{Hecha} el 26 nov.
+\item \cod{paso10}: dispersión del anillo desde las tablas FDE (Python). \textbf{Hecha} el 26 nov, validación superada.
+\item \cod{paso11}: SPM y biestabilidad (Python). \textbf{Hecha} el 26 nov, validación superada.
+\item Lecturas de FWM/XPM en anillos. (\texttt{documentalista}; Juanes descarga los PDF a \cod{bibliografia/papers/por-leer} si no hay acceso.)
+\item FDE curvo (Lumerical): solo con turno libre y RAM suficiente. (Opus, tras \cod{recursos-simulaciones})
+\item \cod{paso12}: XPM y FWM. (Opus) \textbf{Siguiente.}
+\item LLE (split-step) y sus validaciones. (Opus)
+\end{enumerate}
+Reparto entre modelos (\cod{CLAUDE.md}): Opus piensa y lanza; el documentalista lee y redacta; el archivista solo mueve archivos.
+
+%=====================================================================
+\section{Referencias}
+\sloppy\emergencystretch=3em
+
+Solo las que figuran en las fichas de \cod{proyecto-final/lecturas/2026-11-19/} (grupos 03 y 04 y sus \cod{\_resumen-grupo.md}; Porcel está en la ficha del grupo~02), con el dato bibliográfico que allí aparece.
+
+\begin{itemize}[leftmargin=1.2em,itemsep=0.5ex]
+\item Herr, T., Tikan, A., Kippenberg, T. J. (2026). \emph{Frequency combs and coherent dissipative structures in nonlinear optical microresonators.} arXiv:2604.05897 (revisión, $\sim$70~pp.). [grupo 03]
+\item Herr, T. et al. (2014). \emph{Temporal solitons in optical microresonators.} Nat. Photon. \textbf{8}, 145--152. doi:10.1038/nphoton.2013.343 (arXiv:1211.0733). [03]
+\item Kippenberg, T. J., Spillane, S. M., Vahala, K. J. (2004). \emph{Kerr-nonlinearity optical parametric oscillation in an ultrahigh-Q toroid microcavity.} Phys. Rev. Lett. \textbf{93}, 083904. doi:10.1103/PhysRevLett.93.083904. [03]
+\item Kippenberg, T. J., Gaeta, A. L., Lipson, M., Gorodetsky, M. L. (2018). \emph{Dissipative Kerr solitons in optical microresonators.} Science \textbf{361}, eaan8083. doi:10.1126/science.aan8083. [03]
+\item Brasch, V. et al. (2016). \emph{Photonic chip-based optical frequency comb using soliton Cherenkov radiation.} Science \textbf{351}, 357--360. doi:10.1126/science.aad4811. [03]
+\item Coen, S., Randle, H. G., Sylvestre, T., Erkintalo, M. (2013). \emph{Modeling of octave-spanning Kerr frequency combs using a generalized mean-field Lugiato--Lefever model.} Opt. Lett. \textbf{38}, 37--39. doi:10.1364/OL.38.000037. [03]
+\item Hansson, T., Wabnitz, S. (2016). \emph{Dynamics of microresonator frequency comb generation: models and stability.} Nanophotonics \textbf{5}, 231--243. doi:10.1515/nanoph-2016-0012. [03]
+\item Chembo, Y. K. (2016). \emph{Kerr optical frequency combs: theory, applications and perspectives.} Nanophotonics \textbf{5}, 214--230. doi:10.1515/nanoph-2016-0013. [03]
+\item Moille, G., Li, Q., Lu, X., Srinivasan, K. (2019). \emph{pyLLE: a fast and user friendly Lugiato--Lefever equation solver.} J. Res. NIST \textbf{124}, 124012. doi:10.6028/jres.124.012. [03]
+\item Moille, G., Westly, D., Shrestha, R., Hoang, K. T., Srinivasan, K. (2025). \emph{Broadband visible wavelength microcomb generation in silicon nitride microrings through air-clad dispersion engineering.} Laser Photon. Rev. \textbf{19}, 2401746. doi:10.1002/lpor.202401746 (arXiv:2404.01577). [04]
+\item Xue, X. et al. (2015). \emph{Mode-locked dark pulse Kerr combs in normal-dispersion microresonators.} Nat. Photon. \textbf{9}, 594--600. doi:10.1038/nphoton.2015.137 (arXiv:1404.2865). [04]
+\item Kim, S. et al. (2017). \emph{Dispersion engineering and frequency comb generation in thin silicon nitride concentric microresonators.} Nat. Commun. \textbf{8}, 372. doi:10.1038/s41467-017-00491-x. [04]
+\item Kim, B. Y. et al. (2019). \emph{Turn-key, high-efficiency Kerr comb source.} Opt. Lett. \textbf{44}, 4475. doi:10.1364/OL.44.004475 (arXiv:1907.07164). [04]
+\item Lihachev, G. et al. (2022). \emph{Platicon microcomb generation using laser self-injection locking.} Nat. Commun. \textbf{13}, 1771. doi:10.1038/s41467-022-29431-0. [04]
+\item Diakonov, A., Khrizman, K., Zano, E., Stern, L. (2024). \emph{Broadband cavity-enhanced Kerr comb spectroscopy on chip.} npj Nanophotonics \textbf{1}, 47. doi:10.1038/s44310-024-00047-0. [04]
+\item Porcel, M. A. G. et al. (2017). \emph{Two-octave spanning supercontinuum generation in stoichiometric silicon nitride waveguides pumped at telecom wavelengths.} Opt. Express \textbf{25}(2), 1542--1554. doi:10.1364/OE.25.001542. [grupo 02]
+\end{itemize}
+
+\textbf{Por leer y verificar (citadas de memoria, sin comprobar; no están en las fichas):}
+\begin{itemize}[leftmargin=1.2em]
+\item Absil et al.\ 2000: conversión de longitud de onda por FWM en microanillos de GaAs.
+\item Turner et al.\ 2008: conversión paramétrica en un microanillo de silicio.
+\end{itemize}
+
+\appendix
+\section{Cuadro de símbolos}
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+Símbolo & Significado & Unidad \\
+\midrule
+$a$ & amplitud del modo; $|a|^2$ = número de fotones & --- \\
+$s_{in}$ & campo de entrada; $|s_{in}|^2=P_{in}/\hb\omega$ & fotones/s \\
+$\delta=\omega_0-\omega_p$ & desintonía del láser (positiva: láser al rojo) & rad/s \\
+$\kappa,\ \kappa_0,\ \kappa_{ex1},\ \kappa_{ex2}$ & tasas de pérdida total, intrínseca, bus y drop; $\kappa=\omega_0/Q_L$ & s$^{-1}$ \\
+$\eta,\ \eta_{drop}$ & $\kappa_{ex1}/\kappa$, $\kappa_{ex2}/\kappa$ & --- \\
+$t_R=n_gL/c$ & tiempo de ida y vuelta & s \\
+$D_1=2\pi/t_R=c/(n_gR)$ & FSR angular & rad/s \\
+$D_2,\ \Dint(\mu)$ & dispersión del anillo; $D_2=-(c/n_g)D_1^2\beta_2$ ($>0$ anómala) & rad/s \\
+$\mathcal F=D_1/\kappa$ & finesse & --- \\
+$g$ & corrimiento Kerr por fotón, $g=\hb\omega_0\gamma c^2/(n_g^2L)$ & rad/s \\
+$\gamma=2\pi n_2/(\lambda\Aeff)$ & coeficiente no lineal de la guía & W$^{-1}$m$^{-1}$ \\
+$\rho=2g|a|^2/\kappa$ & carga intracavidad normalizada & --- \\
+$\zeta=2\delta/\kappa$ & desintonía normalizada & --- \\
+$f^2=P_{in}/\Pth$ & bombeo normalizado & --- \\
+$\Delta=D_2\mu^2-2gN$ & desajuste efectivo del idler (señal en su resonancia caliente) & rad/s \\
+$\mu_{3dB}=\sqrt{\kappa/(2|D_2|)}$ & semi-ancho de la FWM (baja potencia) & modos \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Qué queda sin verificar o por decidir}
+
+\begin{itemize}
+\item Los acoplos (all-pass crítico, add-drop simétrico) y $Q_{int}=3.74\times10^5$ del óxido son \textbf{supuestos}.
+\item $\beta_2$ y $\gamma$ de la tabla son de la \textbf{guía recta}; la curvatura aún no está calculada. Los anillos de $R=18\ \mu$m tienen curvatura fuerte.
+\item $n_2=2.4\times10^{-19}$~m$^2$/W con incertidumbre de factor 3.6 (Porcel 2017).
+\item $n_g^2$ frente a $n_{eff}^2$ en $g$: factor $(n_g/n_{eff})^2\approx1.54$ por reportar con cada resultado.
+\item En la fila del anillo sensor en agua de la tabla, $\etaFWM$ se calcula con $4\eta^2\rho^2$ (bus a through) con $\eta=0.487$ obtenido de $\kappa_c=0.22$; el acoplo al drop ($\kappa_c=0.17$) no entra.
+\item La fecha de la exposición está por confirmar.
+\end{itemize}
+
+\end{document}

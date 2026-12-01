@@ -1,0 +1,79 @@
+{
+  "actual": "d0899a35e9f8c5ae",
+  "firmas": {
+    "d0899a35e9f8c5ae": {
+      "generado": "2026-11-26T14:58:40-05:00",
+      "config": {
+        "F2": [
+          0.5,
+          1.0,
+          1.54,
+          3.0,
+          6.0
+        ],
+        "ZETA_MIN": -2.0,
+        "ZETA_MAX": 10.0,
+        "TAU_BARRIDO": 4000.0,
+        "DTAU": 0.02,
+        "TOL_PLIEGUE": 0.08,
+        "ANILLO_EJEMPLO": {
+          "clave": "sio2_te_W1500_R100",
+          "Q_INT": 374000.0,
+          "ETA": 0.5
+        },
+        "P_IN_MW": [
+          10.0,
+          100.0,
+          200.0,
+          400.0,
+          800.0
+        ],
+        "TABLA": [
+          [
+            "Sensor de la tesis, agua, W 0.8 (≈0.85), R 18.24, add-drop",
+            "analito_te_W800_R18.2372",
+            9536.0,
+            0.487
+          ],
+          [
+            "SiO₂, W 1.0, R 18.24, crítico",
+            "sio2_te_W1000_R18.2372",
+            187000.0,
+            0.5
+          ],
+          [
+            "SiO₂, W 1.5, R 18.24, crítico",
+            "sio2_te_W1500_R18.2372",
+            187000.0,
+            0.5
+          ],
+          [
+            "SiO₂, W 1.5, R 50, crítico",
+            "sio2_te_W1500_R50",
+            187000.0,
+            0.5
+          ],
+          [
+            "SiO₂, W 1.5, R 100, crítico",
+            "sio2_te_W1500_R100",
+            187000.0,
+            0.5
+          ],
+          [
+            "SiO₂, W 2.2, R 100, crítico",
+            "sio2_te_W2200_R100",
+            187000.0,
+            0.5
+          ],
+          [
+            "SiO₂, W 1.5, R 200, crítico",
+            "sio2_te_W1500_R200",
+            187000.0,
+            0.5
+          ]
+        ],
+        "PERFIL": "completo"
+      }
+    }
+  }
+}

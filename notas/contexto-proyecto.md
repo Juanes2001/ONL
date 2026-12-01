@@ -1,10 +1,20 @@
 # Contexto del proyecto — para retomar el trabajo en otro dispositivo
 
-Para el estado más reciente (2026-11-05), leer primero `notas/retomar-en-otro-dispositivo.md`.
+Estado vigente (2026-11-29): leer primero `notas/retomar-en-otro-dispositivo.md`. Las secciones 1 y 5–7 de este archivo son históricas (Tarea 1, septiembre); las secciones 2–4 (entorno, curso, material) siguen siendo útiles.
 
-Última actualización de este resumen: 2026-09-30, con añadidos puntuales después. Este archivo resume **todo lo hecho hasta ahora** y lo necesario
-para continuar sin la conversación original. Complementa `notas/bitacora-sesiones.md` (registro
-cronológico) y `CLAUDE.md` (convenciones del repo).
+---
+
+## 0. Estado actual (2026-11-29)
+
+- Tareas 1 y 2 hechas (de la Tarea 2 solo falta el dibujo a mano del punto 2).
+- Examen 1 presentado el 2026-11-18.
+- Apuntes completos de Saleh (`notas/saleh/`) y de Boyd (`notas/boyd/`).
+- Proyecto final: fenómenos no lineales (SPM, XPM, FWM) en anillos de Si₃N₄; la línea de
+  supercontinuo quedó cerrada en el commit `4b4b439`.
+- Estudio activo: `proyecto-final/simulaciones/anillo_nl_v1/` (estado en su `ESTADO.md`).
+- Siguiente paso: `paso12` (XPM + FWM con 3 modos acoplados).
+- Fecha de la exposición: por confirmar.
+- Detalle completo en `notas/retomar-en-otro-dispositivo.md`.
 
 ---
 

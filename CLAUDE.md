@@ -94,8 +94,11 @@ todo lo que tarde > 5 min. `.claude/rules/fdtd-cluster.md` solo aplica a `proyec
 
 ## Proyecto final: decisiones vigentes
 
-- **Sensado de VOLUMEN (bulk)**: el anillo add-drop sensor es un refractómetro (analito
-  n = 1.33 → 1.37 como cladding completo), sin foco en sustancias específicas y **sin
-  funcionalización**. La detección superficial se abordará mucho más adelante; no
-  mezclarla en los estudios actuales.
-- Estudio activo: `proyecto-final/simulaciones/seccion_v1/` (leer su `ESTADO.md` §0 al retomar).
+- **Enfoque desde 2026-11-25 (pedido del profesor):** fenómenos no lineales DENTRO de anillos de
+  Si₃N₄ (SPM, XPM, FWM estimulada; fase 2: oscilación con cruce de modos), con la dispersión del
+  anillo como perilla. Documento rector:
+  `proyecto-final/anillos-no-lineal/teoria-y-plan-anillos-no-lineales.pdf`.
+- Estudio activo: `proyecto-final/simulaciones/anillo_nl_v1/` (leer su `ESTADO.md` al retomar).
+- La línea anterior (supercontinuo para sensado, `seccion_v1/`) quedó cerrada en el commit
+  `4b4b439`. Su decisión de **sensado de volumen sin funcionalización** sigue valiendo si se
+  retoma el sensado.
